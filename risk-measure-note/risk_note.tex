@@ -1,0 +1,416 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,enumitem,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\K}{\mathsf{K}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\pv}{\mathrm{p}}
+\newcommand{\VaR}{\mathrm{VaR}}
+\newcommand{\TVaR}{\mathrm{TVaR}}
+\newcommand{\imp}{\Rightarrow}
+\newcommand{\law}{\mathcal L}
+\newcommand{\Unif}{\mathrm U}
+\newcommand{\Luk}{\L{}ukasiewicz}
+
+\title{\textbf{Knowing with a Risk Measure:}\\[3pt]\large Fitch's Paradox and the Paradox of Power for VaR-, TVaR- and Other Risk-Measure Knowledge}
+\author{Hirbod Assa\\[2pt]\small School of Mathematics and Statistics, University College Dublin}
+\date{Draft, November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent A statistical design delivers, on each possible sample, a certificate: the degree
+$\K_Xq\in[0,1]$ to which the data endorse a claim $q$. Across samples this certificate is a
+random variable, and a design \emph{knows} $q$ when that random variable is reliably high.
+We observe that the usual criterion, power at least $1-\beta$, is a Value-at-Risk statement
+about the certificate, and we replace it by an arbitrary risk functional $\rho$: $q$ is
+known at $\theta$ when $\rho$ of the law of the certificate under $\theta$ is at least
+$1-\alpha$. We show that if the $p$-value function is valid, the certificate of a false
+claim is stochastically dominated by a uniform variable, so that for every law-invariant
+functional monotone in first-order stochastic dominance the resulting operator is exactly
+factive if and only if $\rho(\Unif)<1-\alpha$ (the ``only if'' under an exact contour).
+Every such operator distributes over conjunction, so Fitch's knowability paradox holds for
+it, and with it a paradox of power: no design is ever $\rho$-adequately powered to certify
+that a true claim lies in its own $\rho$-underpowered region. The criterion sorts the
+familiar functionals. VaR recovers power; Tail Value-at-Risk (expected shortfall over the
+worst samples) gives a stricter knowledge with a larger blind spot; the mean gives a
+permissive one; functionals that look at the best samples cease to be factive once they are
+optimistic enough, and the essential supremum is the possibility operator. We illustrate
+with a Gaussian design and with the backtesting of a 99\% Value-at-Risk model, where the
+choice of $\rho$ fixes how large a breach rate a one-, five- or twenty-year backtest can
+know to be wrong.
+\end{abstract}
+
+\section{Introduction}
+
+A risk manager asks of a model whether its conclusion can be relied on; a statistician
+asks of a design whether it will deliver a reliable verdict. The second question is
+usually answered with a power calculation: the design is adequate at an alternative
+$\theta$ if it rejects with probability at least $1-\beta$. Read as a statement about the
+random verdict, this is a quantile constraint, a Value-at-Risk. Risk management has spent
+three decades on the question of which functional of a random outcome to constrain
+\citep{Artzner1999,AcerbiTasche2002,FollmerSchied2016,McNeilFreyEmbrechts2015}, and the
+answer has moved from the quantile to tail averages. The same question can be put to
+knowledge from data: which functional of the random certificate should count as
+``knowing''?
+
+This note answers it within the endorsement framework of the companion paper
+\citep{Assa2026RiskSig}, in which a valid $p$-value function serves as an evidence relation
+and its endorsement operator is factive with confidence. Section~\ref{sec:setup} recalls the
+set-up and proves the one lemma on which everything rests: under validity, the certificate
+of a false claim is stochastically below a uniform variable. Section~\ref{sec:operator}
+defines knowledge with a risk functional and characterises when it is factive.
+Section~\ref{sec:fitch} proves Fitch's paradox and the paradox of power for every such
+operator. Section~\ref{sec:catalogue} goes through the usual functionals, and
+Sections~\ref{sec:gauss} and~\ref{sec:backtest} work two examples. Section~\ref{sec:discussion}
+discusses what the choice of $\rho$ means and what is left open.
+
+\section{Set-up: certificates and their laws}
+\label{sec:setup}
+
+Let $\{P_\theta:\theta\in\Theta\}$ be a model and $\pi_x:\Theta\to[0,1]$ a $p$-value function
+(contour) computed from data $x$. The contour is \emph{valid} if
+$P_\theta(\pi_X(\theta)\le u)\le u$ for all $\theta$ and $u\in[0,1]$, and \emph{exact} if
+equality holds. For a crisp claim $q\subseteq\Theta$, the certificate delivered by the
+sample $x$ is the \Luk{} endorsement
+\[
+\K_xq=\inf_{\theta'}\big(\pi_x(\theta')\imp\ind_q(\theta')\big)=1-\sup_{\theta'\notin q}\pi_x(\theta'),
+\]
+which is one minus the $p$-value of the test of $\Theta\setminus q$. Two facts from the
+companion paper are used: $\K_x$ preserves meets, $\K_x(q\wedge r)=\min\{\K_xq,\K_xr\}$, and
+under validity $P_\theta(\K_Xq\ge1-\alpha)\le\alpha$ whenever $q(\theta)=0$ (factivity with
+confidence). Write $Y_\theta(q)$ for the random certificate $\K_Xq$ under $P_\theta$ and
+$\law_\theta(q)$ for its law, a distribution on $[0,1]$.
+
+\begin{lemma}[A false claim's certificate is sub-uniform]
+\label{lem:subunif}
+If $\pi$ is valid and $q(\theta)=0$, then $Y_\theta(q)\le_{\mathrm{st}}\Unif$, where $\Unif$
+is uniform on $[0,1]$: $P_\theta(Y_\theta(q)\ge t)\le1-t$ for every $t\in[0,1]$. If $\pi$ is
+exact and $q=\Theta\setminus\{\theta\}$, then $Y_\theta(q)\sim\Unif$.
+\end{lemma}
+\begin{proof}
+Since $\theta\notin q$, $\K_Xq\le1-\pi_X(\theta)$, so
+$P_\theta(\K_Xq\ge t)\le P_\theta(\pi_X(\theta)\le1-t)\le1-t$. For $q=\Theta\setminus\{\theta\}$
+the inequality is an equality, $\K_Xq=1-\pi_X(\theta)$, and exactness makes it uniform.
+\end{proof}
+
+\section{Knowledge with a risk functional}
+\label{sec:operator}
+
+Let $\mathcal M$ be the laws on $[0,1]$. A \emph{risk functional} is a map
+$\rho:\mathcal M\to[0,1]$ (written on random variables, $\rho(Y)=\rho(\law(Y))$, so it is law
+invariant) that is \emph{monotone}: $Y\le_{\mathrm{st}}Y'$ implies $\rho(Y)\le\rho(Y')$. Since
+$\rho$ acts on a certificate, which is good when high, the relevant functionals are those
+of the lower tail; no coherence, convexity or cash-additivity is assumed
+\citep[compare][]{Kusuoka2001,FollmerSchied2016}.
+
+\begin{definition}[Risk-measure knowledge]
+\label{def:krho}
+For a risk functional $\rho$ and $\alpha\in(0,1)$, the \emph{$\rho$-knowledge operator} sends a
+crisp claim $q\subseteq\Theta$ to the indicator of a set of parameter values,
+\[
+\K^{\rho}q=\ind_{A^\rho_q},\qquad
+A^\rho_q=\big\{\theta\in\Theta:\ \rho\big(\law_\theta(q)\big)\ge1-\alpha\big\},
+\]
+where $\law_\theta(q)$ is the law of the certificate of $q$ when the data are drawn from
+$P_\theta$:
+\[
+\law_\theta(q)(B)=P_\theta\Big(\Big\{x:\ 1-\sup_{\theta'\notin q}\pi_x(\theta')\in B\Big\}\Big),
+\qquad B\subseteq[0,1]\ \text{Borel},
+\]
+with distribution function $F_{\theta,q}(t)=P_\theta\big(\sup_{\theta'\notin q}\pi_X(\theta')\ge1-t\big)$
+and quantile function $F^{-1}_{\theta,q}(u)=\inf\{t:F_{\theta,q}(t)\ge u\}$. In words: $q$ is
+known at $\theta$ if, were $\theta$ the truth, the functional $\rho$ of the certificates the
+design would deliver reaches $1-\alpha$.
+\end{definition}
+
+For the functionals used below, $A^\rho_q$ is, with $C_\alpha(x)=\{\theta':\pi_x(\theta')>\alpha\}$
+the $1-\alpha$ confidence set (so that $\K_xq\ge1-\alpha$ if and only if $C_\alpha(x)\subseteq q$):
+\begin{align*}
+\rho=\VaR_\beta:&\quad A_q=\big\{\theta:\ P_\theta\big(C_\alpha(X)\subseteq q\big)\ge1-\beta\big\},\\
+\rho=\TVaR_\beta:&\quad A_q=\Big\{\theta:\ \tfrac1\beta\textstyle\int_0^\beta F^{-1}_{\theta,q}(u)\,du\ge1-\alpha\Big\},\\
+\rho=\text{mean}:&\quad A_q=\Big\{\theta:\ E_\theta\Big[1-\sup_{\theta'\notin q}\pi_X(\theta')\Big]\ge1-\alpha\Big\}.
+\end{align*}
+The first is the set of parameter values at which the confidence set lands inside $q$ with
+probability at least $1-\beta$; the second asks that the certificate average at least
+$1-\alpha$ over the worst fraction $\beta$ of samples; the third, that it does so on average
+over all samples. In the Gaussian example of Section~\ref{sec:gauss}, where the certificate
+of $\{\mu>0\}$ is $\Phi(X)$ with $X\sim N(\mu,1)$, these sets are
+$\{\mu:\Phi(\mu-z_{1-\beta})\ge1-\alpha\}$, $\{\mu:\beta^{-1}\int_0^\beta\Phi(\mu+z_u)\,du\ge1-\alpha\}$ and
+$\{\mu:\Phi(\mu/\sqrt2)\ge1-\alpha\}$, that is $[2.486,\infty)$, $[3.244,\infty)$ and
+$[2.326,\infty)$ at $\alpha=0.05$, $\beta=0.2$.
+
+With $\rho=\VaR_\beta$, the lower $\beta$-quantile $q^-_\beta$, one has
+$\VaR_\beta(Y)\ge1-\alpha$ if and only if $P(Y\ge1-\alpha)\ge1-\beta$ for continuous
+laws,\footnote{For laws with atoms the lower quantile gives $P(Y\ge1-\alpha)\ge1-\beta$ as a
+sufficient condition; we use the quantile form throughout.} which is the operator
+$\K^{\alpha,\beta}$ of the companion paper. For the alternative of a test, $P_\theta(\K_Xq_1\ge1-\alpha)$
+is the power function, so $\K^{\VaR_\beta}$ says ``known where the test has power at least
+$1-\beta$''. Power is a Value-at-Risk of the certificate.
+
+\begin{proposition}[When $\rho$-knowledge is factive]
+\label{prop:factive}
+Let $\pi$ be valid and $\rho$ a risk functional.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item If $\rho(\Unif)<1-\alpha$, then $\K^\rho$ is factive: $\K^\rho q\le\ind_q$ for every
+crisp $q$.
+\item If $\pi$ is exact, $\Theta$ has at least two points, and $\rho(\Unif)\ge1-\alpha$, then
+$\K^\rho$ is not factive.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) If $q(\theta)=0$, Lemma~\ref{lem:subunif} and monotonicity give
+$\rho(Y_\theta(q))\le\rho(\Unif)<1-\alpha$, so $\K^\rho q(\theta)=0$. (ii) Take $q=\Theta\setminus\{\theta\}$,
+false at $\theta$; by Lemma~\ref{lem:subunif} $Y_\theta(q)\sim\Unif$, so
+$\K^\rho q(\theta)=\ind\{\rho(\Unif)\ge1-\alpha\}=1$.
+\end{proof}
+
+The number $\rho(\Unif)$ is the value the functional assigns to pure noise: a certificate
+that is uniform is what a valid design delivers at the true value of a point null. The
+criterion says that $\rho$ yields knowledge exactly when noise cannot reach the bar.
+
+\begin{lemma}[$\rho$-knowledge distributes over conjunction]
+\label{lem:dist}
+For every risk functional, $\K^\rho(q\wedge r)\le\K^\rho q\wedge\K^\rho r$.
+\end{lemma}
+\begin{proof}
+$\K_X(q\wedge r)=\min\{\K_Xq,\K_Xr\}\le\K_Xq$ pointwise, hence in stochastic order, and $\rho$
+is monotone.
+\end{proof}
+
+The inequality is in general strict, as for $\K^{\alpha,\beta}$: two claims can each be
+certified with probability $0.8$ while their conjunction is certified with probability
+$0.6$. So $\K^\rho$ is not the endorsement operator of any evidence relation (it fails
+meet-preservation), but it is factive and it distributes, which is what Fitch's argument
+uses.
+
+\section{Fitch's paradox and the paradox of power}
+\label{sec:fitch}
+
+\begin{theorem}[Fitch for $\rho$-knowledge]
+\label{thm:fitch}
+Let $\pi$ be valid and $\rho(\Unif)<1-\alpha$. Then for every crisp $q$,
+$\K^\rho\big(q\wedge\neg\K^\rho q\big)\equiv0$ on $\Theta$.
+\end{theorem}
+\begin{proof}
+$\K^\rho q$ is crisp, so $m=q\wedge\neg\K^\rho q$ is a crisp claim. If $\K^\rho m(\theta)=1$,
+Lemma~\ref{lem:dist} gives $\K^\rho q(\theta)=1$ and $\K^\rho(\neg\K^\rho q)(\theta)=1$;
+Proposition~\ref{prop:factive}(i) applied to the claim $\neg\K^\rho q$ gives
+$\neg\K^\rho q(\theta)=1$, a contradiction.
+\end{proof}
+
+\begin{corollary}[Collapse within one design]
+\label{cor:collapse}
+Under the hypotheses of Theorem~\ref{thm:fitch}, let $\Diamond$ be any operator on crisp
+claims with $\Diamond0=0$, for instance $\Diamond r(\theta)=\sup_{\theta'\in N(\theta)}r(\theta')$
+for an accessibility $N$ on $\Theta$. If $r\le\Diamond\K^\rho r$ for every crisp $r$, then
+$\K^\rho q=\ind_q$ for every crisp $q$.
+\end{corollary}
+\begin{proof}
+Apply the hypothesis to $r=q\wedge\neg\K^\rho q$: $\K^\rho r\equiv0$, so $r\le\Diamond0=0$, and
+factivity gives equality.
+\end{proof}
+
+\begin{proposition}[The paradox of $\rho$-power]
+\label{prop:power}
+Let $U^\rho_q=\{\theta:q(\theta)=1,\ \rho(Y_\theta(q))<1-\alpha\}$ be the region in which $q$ is
+true but the design is $\rho$-underpowered for it. Under the hypotheses of
+Theorem~\ref{thm:fitch}, $\rho\big(Y_\theta(\ind_{U^\rho_q})\big)<1-\alpha$ at every
+$\theta\in\Theta$: the design is never $\rho$-adequately powered to certify ``$q$ is true and
+this design is $\rho$-underpowered for it''.
+\end{proposition}
+\begin{proof}
+$\ind_{U^\rho_q}=q\wedge\neg\K^\rho q$; apply Theorem~\ref{thm:fitch}.
+\end{proof}
+
+\begin{proposition}[More cautious, larger blind spot]
+\label{prop:order}
+If $\rho_1\le\rho_2$ on $\mathcal M$, then $\K^{\rho_1}\le\K^{\rho_2}$ and
+$U^{\rho_1}_q\supseteq U^{\rho_2}_q$ for every $q$.
+\end{proposition}
+\begin{proof}
+Immediate from the definitions.
+\end{proof}
+
+Since $\TVaR_\beta\le\VaR_\beta$ for lower-tail functionals, TVaR-knowledge is contained in
+power-knowledge and its underpowered region contains the power-underpowered region. As in the
+companion paper, the paradox is about one design: Corollary~\ref{cor:collapse} needs the same
+operator inside and outside the possibility, and across designs it is blocked, since a larger
+design $D'$ can have $\K^{\rho}_{D'}(q\wedge\neg\K^\rho_Dq)=1$ at some $\theta$.
+
+\section{A catalogue of functionals}
+\label{sec:catalogue}
+
+Write $q^-_u(Y)$ for the lower $u$-quantile. Table~\ref{tab:cat} lists the functionals we use,
+their value on noise, and the condition of Proposition~\ref{prop:factive} at $\alpha=0.05$.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{llll}
+\toprule
+Functional $\rho(Y)$ & Definition & $\rho(\Unif)$ & Factive iff (exact contour)\\
+\midrule
+essential infimum & $\operatorname{ess\,inf}Y$ & $0$ & always\\
+$\TVaR_\beta$ (worst $\beta$) & $\beta^{-1}\int_0^\beta q^-_u(Y)\,du$ & $\beta/2$ & $\beta<2(1-\alpha)$\\
+$\VaR_\beta$ (power) & $q^-_\beta(Y)$ & $\beta$ & $\alpha+\beta<1$\\
+mean & $E[Y]$ & $1/2$ & $\alpha<1/2$\\
+upper $\TVaR_\beta$ (best $\beta$) & $\beta^{-1}\int_{1-\beta}^1q^-_u(Y)\,du$ & $1-\beta/2$ & $\beta>2\alpha$\\
+essential supremum & $\operatorname{ess\,sup}Y$ & $1$ & never\\
+\bottomrule
+\end{tabular}
+\caption{Functionals of the certificate, ordered from most to least cautious. With $\beta=0.2$
+and $\alpha=0.05$ every row but the last is factive; the upper $\TVaR_{0.05}$ (best 5\%) is
+not, since $\rho(\Unif)=0.975$.}
+\label{tab:cat}
+\end{table}
+
+Three readings follow. First, \emph{pessimism is what makes knowledge}: functionals that
+average over the samples on which the certificate comes out low are factive for every
+reasonable $\alpha$, while those that look at the samples on which it comes out high become
+non-factive as soon as they are optimistic enough. Second, the essential supremum is not a
+knowledge operator at all: $\K^{\sup}q(\theta)=1$ when the design \emph{can} certify $q$,
+which is the possibility modality. The family therefore interpolates between possibility
+($\sup$) and the strictest knowledge ($\inf$), and $\rho(\Unif)$ locates each member on
+that line. Third, the essential infimum is factive but, in any design with unbounded noise,
+vacuous: no claim is certified on every sample.
+
+\section{A Gaussian design}
+\label{sec:gauss}
+
+Let $X\sim N(\mu,1)$, $\pi_x(\mu)=1-\Phi(x-\mu)$ (exact), and $q=\{\mu>0\}$. Then
+$\K_Xq=1-\pi_X(0)=\Phi(X)$, so the certificate has quantile function
+$u\mapsto\Phi(\mu+z_u)$ and every functional in Table~\ref{tab:cat} is explicit.
+Table~\ref{tab:gauss} gives the value of $\mu$ from which $q$ is known, at $\alpha=0.05$;
+with $n$ observations each threshold is divided by $\sqrt n$. Figure~\ref{fig:gauss} plots
+$\rho(Y_\mu(q))$ against $\mu$.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lcc}
+\toprule
+$\rho$ & $q$ known for & underpowered region $U^\rho_q$ ($n=1$)\\
+\midrule
+$\TVaR_{0.2}$ (worst 20\%) & $\mu\ge3.244$ & $0<\mu<3.244$\\
+$\VaR_{0.2}$ (power $\ge0.8$) & $\mu\ge2.486=z_{0.95}+z_{0.80}$ & $0<\mu<2.486$\\
+mean & $\mu\ge2.326=\sqrt2\,z_{0.95}$ & $0<\mu<2.326$\\
+upper $\TVaR_{0.2}$ (best 20\%) & $\mu\ge0.385$ & $0<\mu<0.385$\\
+upper $\TVaR_{0.05}$ (best 5\%) & \multicolumn{2}{l}{not factive: at $\mu=0$, where $q$ is false, $\rho=0.975$}\\
+\bottomrule
+\end{tabular}
+\caption{Gaussian design, $q=\{\mu>0\}$, $\alpha=0.05$. The VaR row is the minimum detectable
+effect of sample-size planning.}
+\label{tab:gauss}
+\end{table}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\linewidth]{fig_rho_gauss.pdf}
+\caption{$\rho$ of the certificate of $\{\mu>0\}$ against the true $\mu$ for five functionals.
+A claim is known where a curve is above $1-\alpha$. On the left of $0$ the claim is false;
+the best-5\% curve (dash-dotted) is above the line at $\mu=0$, so it certifies a falsehood.}
+\label{fig:gauss}
+\end{figure}
+
+In every factive row the Moorean claim $q\wedge\neg\K^\rho q=\{0<\mu<t_\rho\}$ is true
+throughout the interval and is endorsed to degree $0$ on every sample, since a single
+observation never rules out large $\mu$; so it is known under no $\rho$, as
+Theorem~\ref{thm:fitch} requires. The ordering of Proposition~\ref{prop:order} is visible:
+TVaR-knowledge begins later than power-knowledge, which begins later than knowledge by the
+mean.
+
+\section{Backtesting a Value-at-Risk model}
+\label{sec:backtest}
+
+The question a supervisor asks of a 99\% VaR model is whether its breach rate exceeds 1\%.
+Over $n$ days with $x$ breaches, the exact one-sided binomial test has $p$-value
+$P(\mathrm{Bin}(n,0.01)\ge x)$, and the certificate of $q=\{\text{rate}>1\%\}$ is one minus it.
+The test is valid, conservatively so because of discreteness; the usual chi-square
+(Kupiec) approximation is not valid at short horizons: at $n=250$ it rejects a correct
+model with probability $0.095$ at a nominal $0.05$ \citep{Kupiec1995}. Table~\ref{tab:bt}
+reports, for the windows of the Basel traffic light \citep{BCBS1996} and of the S\&P~500
+example of the companion paper, the true breach rate from which a miscalibrated model is
+known under three functionals, at $\alpha=0.05$ and $\beta=0.2$. Figure~\ref{fig:bt} shows the
+five-year case.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lcccc}
+\toprule
+Backtest length & size at 1\% & $\VaR_{0.2}$-known from & $\TVaR_{0.2}$-known from & mean-known from\\
+\midrule
+250 days & 0.041 & 3.15\% & 4.37\% & 3.25\%\\
+1{,}259 days (5 years) & 0.032 & 1.87\% & 2.17\% & 1.80\%\\
+5{,}034 days (20 years) & 0.046 & 1.38\% & 1.52\% & 1.36\%\\
+\bottomrule
+\end{tabular}
+\caption{Exact binomial backtest of a 99\% VaR, $\alpha=0.05$. A model whose true breach rate
+is below the threshold is miscalibrated but in the underpowered region of the backtest.}
+\label{tab:bt}
+\end{table}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\linewidth]{fig_rho_backtest.pdf}
+\caption{Five-year backtest: $\rho$ of the certificate that the breach rate exceeds 1\%,
+against the true breach rate. The steps reflect the discreteness of breach counts.}
+\label{fig:bt}
+\end{figure}
+
+The paradox now has a supervisory reading. A one-year backtest cannot know a model to be
+miscalibrated unless its breach rate is above about 3.2\% (VaR) or 4.4\% (TVaR); a model
+breached two or three times too often sits in the underpowered region, and
+Proposition~\ref{prop:power} says that no analysis of the same year can certify that it does.
+Only a longer record, which is another design, can. The choice of $\rho$ is a choice of how
+cautious ``known to be wrong'' is: under TVaR a one-year backtest certifies miscalibration
+only for models breached more than four times too often.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\emph{What the choice of $\rho$ is.} A supervisor or a scientific community that adopts a
+criterion for ``the design can establish this'' is choosing a functional of the random
+certificate. Power is the Value-at-Risk choice. Risk management has reasons to prefer tail
+averages to quantiles, chiefly that a quantile ignores how bad the bad cases are
+\citep{Artzner1999,AcerbiTasche2002}, and the same reasons apply here: under power a design
+counts as adequate even if, in its worst 20\% of samples, the certificate collapses; under
+$\TVaR$ it must hold up on average there too. The price is the one Proposition~\ref{prop:order}
+names: a stricter knowledge and a larger region of truths the design cannot reach.
+
+\emph{What does not depend on the choice.} Every monotone law-invariant functional that does not
+let noise reach the bar yields an exactly factive operator, and every such operator has its
+unknowable truths. Fitch's paradox and the paradox of power are not artefacts of power
+analysis; they belong to any cautious way of saying that a design can establish a claim.
+
+\emph{Relation to the companion paper.} There, $\K^{\alpha,\beta}$ appears as the operator for
+which Fitch's argument can be run, and the paradox of power is stated for it. The present note
+shows that the argument needs only monotonicity and the noise condition, and places power in a
+family indexed by risk functionals.
+
+\emph{Open questions.} (i) A graded version, $\rho(Y_\theta(q))$ itself rather than its
+threshold, is factive only up to $\rho(\Unif)$; its logic is not worked out. (ii) Sequential
+designs: for anytime-valid procedures the certificate is a process, and a risk functional of a
+stopping-time-indexed certificate would extend the note to e-values with a finite budget.
+(iii) The risk-model layer of the companion paper has no sampling law; whether a risk
+functional over the declared challengers gives an analogous operator is open. (iv) Whether the
+characterisation of Proposition~\ref{prop:factive} extends to composite or discrete contours with
+a weaker form of exactness.
+
+\emph{Status.} The results are elementary once the certificate is viewed as a random variable;
+we have not found them stated in this form, but the literature has not been searched beyond the
+references given. The numerical values are from
+\texttt{risk\_fitch.py}, which reproduces both tables and figures and runs six checks.
+
+\bibliographystyle{plainnat}
+\bibliography{risk_refs}
+\end{document}

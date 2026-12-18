@@ -19,12 +19,24 @@ Main results:
   defined by a sufficiently cautious risk measure, from Value-at-Risk to Tail Value-at-Risk.
 - On S&P 500 tail risk, a panel of AI reviewers withdrew two certificates that statistics and modelling had granted.
 
+## Earlier papers
+
+The paper above was built from two earlier working papers, so they overlap with it. Both are dated November 2026.
+
+- **Statistics, Risk, Review: Escalating Layers of Endorsement for Quantitative Claims**
+  ([PDF](statistics-risk-review/rsg_paper.pdf)). The three layers developed in full, including a history of the
+  evidence and decision views of testing.
+- **Knowing with a Risk Measure: Fitch's Paradox and the Paradox of Power for VaR-, TVaR- and Other Risk-Measure
+  Knowledge** ([PDF](risk-measure-note/risk_note.pdf)). A short note on replacing power by a general risk measure.
+
 ## Contents
 
 | Folder | Content |
 |---|---|
-| `paper/` | PDF, LaTeX source and bibliography |
-| `fig/` | Figures used by the paper |
+| `paper/` | *Risk Knowledge in the Era of AI*: PDF, LaTeX source and bibliography |
+| `statistics-risk-review/` | *Statistics, Risk, Review*: PDF, LaTeX source and bibliography |
+| `risk-measure-note/` | *Knowing with a Risk Measure*: PDF, LaTeX source, bibliography and figures |
+| `fig/` | Figures shared by the first two papers |
 | `code/` | Analysis scripts and their stored outputs |
 | `panel/sp500/` | AI review panel: pre-commitment, findings, summary and re-runs |
 | `data/` | Description of the price file (not included) |
@@ -45,4 +57,5 @@ Python 3 with `pip install -r requirements.txt`. Run the scripts from `code/`.
 `panel/sp500/conductor/conductor_checks.py` also needs the price file. The reviewers' findings quote paths under
 `/home/claude/work/RSG`, the workspace of the original run; their scratch scripts are not included.
 
-To build the PDF: `cd paper && pdflatex risk_knowledge && bibtex risk_knowledge && pdflatex risk_knowledge && pdflatex risk_knowledge`
+To build the PDF: `cd paper && pdflatex risk_knowledge && bibtex risk_knowledge && pdflatex risk_knowledge && pdflatex risk_knowledge`.
+The other two build the same way from their own folders (`rsg_paper`, `risk_note`).
