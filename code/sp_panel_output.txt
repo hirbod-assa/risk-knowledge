@@ -1,0 +1,16 @@
+finding-target entries: 61 (distinct finding ids: 61); by strength: {1.0: 5, 0.6: 21, 0.3: 25, 0.0: 10}
+entries by reviewer: {'R1': 17, 'R2': 17, 'R3': 13, 'R4': 6, 'R5': 8}
+standing of models:     {'w1': 1.0, 'w2': 0.0, 'w3': 0.4, 'w4': 0.7, 'w5': 1.0, 'w6': 0.7, 'w7': 0.7, 'w8': 0.7}
+standing of statements: {'C1': 0.4, 'C2': 1.0, 'C3': 0.0, 'C4': 0.0, 'C5': 0.4, 'C6': 0.4, 'C7': 0.4, 'C8': 0.4, 'C9': 0.0, 'C10': 1.0, 'C11': 0.0, 'C12': 0.7, 'C13': 1.0, 'C14': 0.7, 'C-other': 0.4}
+statements at full standing: ['C2', 'C10', 'C13']
+
+breach conclusions (kappa = 0.5):
+world  s_K    s_CC   rho(layer 2)  rho(with standing)  statement  pi     min(rho,pi)
+w6     0.467  0.974  1.000         1.000               C3         0.00   0.000
+w7     0.368  0.969  0.553         0.821               C4         0.00   0.000
+w8     0.906  0.997  0.305         0.514               C5         0.40   0.305
+w2     0.092  0.701  0.305         0.514               C5         0.00   0.000
+
+execution variants as worlds (reviewers' re-runs): rho(w7) = 0.553 stored; 0.355 at the 85% EVT threshold or a window ending 14 Dec;
+  0.09 to 0.55 out of sample (R3); 0.77 with a simulation-calibrated p-value (R3). Minimum over variants < kappa.
+  rho(w6) = 1 stored; 0.092 if Student-t 5y does not breach (window ending 14 Dec, or one extreme day removed).

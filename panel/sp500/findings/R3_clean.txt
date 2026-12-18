@@ -1,0 +1,29 @@
+R3 (backtest lens): checked and found correct
+All scripts and CSVs are in /home/claude/work/RSG/panel/sp500/scratch_R3
+
+1. Exceedance counts, Kupiec LR and p, Christoffersen independence and CC statistics and p-values for all eight worlds
+   recomputed from the losses and the stored VaR with an independent implementation: identical to backtest_results.csv
+   (python3 a_check.py -> a_recompute.csv). Window sizes 1259 and 5034 confirmed.
+2. Implementation of kupiec() and christoffersen() in backtest_orig.py: the subject's own functions (extracted by ast, not re-run)
+   agree with an independent xlogy-based implementation to 1e-12 on 3000 random and clustered hit series, including zero hits,
+   n11=0 and empty transition rows (python3 a_edge.py). Degrees of freedom are right (chi2(1) for POF and independence,
+   chi2(2) for CC = POF + independence). Zero counts are handled by the 0*log0=0 convention; the x=0 Kupiec limit is right.
+   The POF term uses n days and the Markov term n-1 transitions, which is the usual convention.
+3. C12 in its literal sense: in-window, estimate-then-test Kupiec p-values satisfy Pr(p<=a)<=a at a=1%, 5%, 10% for all eight
+   fitted models (sim_validity_summary.csv). Qualifications are in finding R3-7.
+4. tau(w4)=0.695: the in-window chi-square value agrees with the simulated (parametric-bootstrap) p-value 0.70 (200 replications).
+   The exceedance count 14 does not depend on the Monte Carlo error of the GH VaR (exact quantile 2.3858 against stored 2.3800).
+5. tau(w6), tau(w7) in-window: calibrated values 0.49 and 0.49 against 0.533 and 0.632; no material difference.
+6. C2: both Normal fits rejected by both tests in-window (p < 1e-6), and by the rolling out-of-sample backtest.
+7. C3 (w6 certified, rho=1): does not depend on any tenability value, so no backtest variant changes it.
+8. C13: w5 VaR 2.7804 is exceeded 93 times in 5034 days against 50.34 expected. 28 of the 93 fall in 2008 (24 in Sep-Dec 2008),
+   42 in 2008-2009; 2008 holds 5% of the days and 30% of the exceedances. Other years with several: 2002 (9), 2011 (9), 2010 (7).
+   'Clustered in 2008' is a fair description; the independence test agrees (p 0.0003).
+9. Statements C1, C9, C10, C11, C14 were not examined (outside the backtest lens), except that no backtest variant changes a
+   breach indicator.
+
+Limits of the simulation evidence: GH replications are few (w4 200, w8 80) and their refits use 2 Nelder-Mead starts (one at the
+true parameters, tolerance 1e-5) instead of the subject's 12 cold starts; the GH VaR is an exact quantile rather than a 1.5M-draw
+Monte Carlo quantile. The EVT truth uses a kernel-smoothed resample of the body below the threshold. All null models are iid, so
+calibrated p-values say nothing about volatility clustering. Rolling out-of-sample GH fits for the 20-year window are warm-started.
+A rolling or hold-out backtest tests the fitting procedure on other samples, not the single fitted model whose ES defines the world.

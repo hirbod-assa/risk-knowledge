@@ -1,0 +1,17 @@
+R2 (inference lens): checked and found correct
+All scripts are in /home/claude/work/RSG/panel/sp500/scratch_R2 (run as: cd there && python3 <script>). scipy 1.18.1, numpy 2.5.3.
+
+1. Reproducibility. code/backtest_orig.py rerun from a copy (scratch_R2/code, 75 s) reproduces every column of the stored backtest_results.csv with max abs difference 0.0.
+2. Normal (w1, w5). MLE closed form (ddof=0), VaR and ES formulas agree with numerical integration to 1e-6 (ES 2.159793, 3.187463); AIC with k=2 correct. [misc.py]
+3. Student-t (w2, w6) fit convergence. 80 restarts per window (random starts nu in 1.2..30, Nelder-Mead and BFGS) and scipy t.fit from 5 starting nu all reach the same optimum: D1 nu 2.68391, nll 1430.839242; D2 nu 2.70758, nll 7440.387982; AIC 2867.6785 / 14886.7760 with k=3 correct. ES moves only in the 5th digit across restarts. The t ES closed form agrees with quadrature. (The code's grid ES is 0.003-0.004 low: minor finding.) [t_check.py, w2_var.py]
+4. EVT (w3, w7) formulas. GPD VaR and ES formulas (McNeil-Frey) agree with root-finding plus numerical integration of the fitted tail to 1e-9; xi < 1 in all fits; GPD MLE confirmed by 12 restarts at each of 10 thresholds; using Nu/n vs 0.1 as tail weight changes the AIC by < 0.001. [evt_check.py]
+5. EVT breach verdicts vs threshold. Thresholds 80, 85, 87.5, 90, 91, 92.5, 94, 95, 96, 97%: ES(w3) 3.18-3.26 (never breaches 4.0), ES(w7) 4.71-4.85 (always breaches). p(w3)=0 and p(w7)=1 do not flip. (The exceedance count of w3, hence its tenability, does move: see findings.) [evt_check.py, scen.py]
+6. GH (w4, w8) fit convergence. D1: 11 of the code's 12 starts and 20 of 24 additional random starts (Nelder-Mead then Powell) reach nll 1411.307782; the remainder end on a degenerate boundary with worse likelihood and are discarded by the code's best-of rule. D2: all 12 starts reach nll 7410.970068. AIC 2832.6156 / 14831.9401 with k=5 correct and seed-independent. Exact quadrature VaR/ES (cross-checked against scipy ppf to 1e-11) are within Monte Carlo noise of the stored values (minor finding on the second decimal). Exceedance counts at the exact VaR equal the stored 14 and 39. [gh_check.py, gh_more.py, gh_mc.py]
+7. w4 non-breach is robust: bootstrap ES sd 0.18, max 3.48 over 34 resamples. w6, w7, w8 breaches are far from the line relative to numerical error. [gh_boot.py]
+8. AIC parameter counts: Normal 2, Student-t 3, GH 5, EVT 2 as stated in the text (the EVT count is disclosed; its comparability is the subject of the C9 finding).
+9. C9 arithmetic: given the stored AICs, gap 0.4885 and weights 0.4392 / 0.5608 on D1 and GH 1.0000 on D2 are computed correctly. [misc.py]
+10. C14 confirmed for the code as written: shifting the EVT AICs by -80..+80 leaves every rho and every pivotality unchanged, because EVT is outside the nesting order and its AIC enters only the Akaike weights. [c14.py]
+11. C10 is insensitive to the fragile items: with p(w2)=0 D1 has 0 of 4 breaching and all three quota verdicts are unchanged.
+12. C2 (Normal fits rejected, p<0.001) and the 93/5034 count of C13 are reproduced by the rerun; their validity is outside this lens.
+13. Downstream arithmetic: an independent re-implementation of the Lukasiewicz endorsement reproduces rho = (0, 0.3052, 0, 0, 0, 1, 0.5533, 0.3052), the CC variant and the pivotalities from the stored table. [downstream.py]
+Not checked (outside lens): data handling, validity of the in-window backtests and their reference distributions, the theory.

@@ -1,0 +1,34 @@
+R4 (replication) - clean-replication record. Scratch: /home/claude/work/RSG/panel/sp500/scratch_R4
+Own code: stageA.py (fits, VaR, ES, AIC, backtests), stageA_cmp.py, gh_mc.py, stageB.py. Written from section_worked.tex before reading the authors' code.
+
+STAGE A (inventory; stored = code/backtest_results.csv, 8 models x 10 columns: n, VaR, ES, AIC, exc, kupiec_LR, kupiec_p, ind_p, cc_LR, cc_p)
+  compared 80, matched 76.
+  Tolerances: n, exc exact; VaR, ES 0.005 (the two decimals of the table); AIC 0.05; LR statistics 1e-6; p-values 5e-4.
+  Matched exactly or to optimiser precision: all n, all 8 exceedance counts, all Kupiec/independence/CC statistics and p-values,
+    all 8 AIC (Normal exact; Student-t 1e-6; GH 1e-9; EVT 1e-6 once the undocumented KDE convention was identified), Normal/Student-t/EVT VaR.
+  Not matched (4): GH VaR and ES on both windows (stored values are Monte Carlo; exact values differ by 0.006-0.013). Findings R4-2, R4-3.
+  Matched at tolerance but different in the third decimal: Student-t ES (R4-4); EVT VaR/ES differ by <3e-4 (optimiser tolerance, no finding).
+  GH fit: rebuilt with scipy.stats.genhyperbolic (multi-start Nelder-Mead, about 3 minutes); same maximised likelihood as stored.
+  Unmodified copy of backtest_orig.py run in scratch_R4/rerun reproduces backtest_results.csv with max abs difference 0.0 (stored file is reproducible by its own code and seed).
+
+  Where the written description was not sufficient and what I had to assume:
+    - EVT AIC: bandwidth, fitting sample of the KDE and normalisation are not stated; 8 variants tried, only 'KDE on body only, Scott, in-sample, x0.9, not renormalised' reproduces. See R4-1.
+    - GH VaR/ES by simulation with a seed: not stated; stored VaR/ES cannot be rebuilt from the text alone.
+    - Student-t ES by truncated quantile averaging: not stated.
+    - Window rule (calendar years back from 21 Dec 2018, inclusive): the stated day counts 1259 / 5034 were enough to pin it; price column Close = Adj Close in the file.
+    - EVT tail probability uses Nu/n (126/1259, 504/5034), not 0.1; either choice leaves the exceedance counts unchanged.
+  Side checks consistent with the text: C2 (Normal p < 1e-6 on both tests), C13 (93 vs 50.3 expected; 28 in 2008, 14 in 2009), contour statements (Normal peak 1.85%, K(rate<=1.5%)=1.000 for the three heavy-tailed long-window fits).
+
+STAGE B (graded layer, stored inventory taken as given; stored = graded_results.csv, outputs.txt, tables and text of section_worked.tex)
+  compared 356, matched 355.
+  Tolerances: half a unit of the last printed digit (5e-5 for outputs.txt 4-dp values, 5e-4 for 3-dp table values, 5e-3 for 2-dp); 1e-9 for graded_results.csv.
+  Items: a(w,v) 64; gamma 64 (outputs.txt) + 64 (tex table); p, K p, r_p, Dia p, blocker, blocker strength 48; pivotality 8; CC-tenability K p 8 and pivotality 8;
+    graded breach p~, Lukasiewicz and Goedel K p~ 24; tex verdict table (K p, r_p, s_K, s_CC) 32; tex pivotality 2, CC sensitivity 4, joint 1;
+    Akaike weights 8, AIC gap 1, threshold bound 1; capital lines on the authors' grid 16; C11 as suprema 3.
+  Not matched (1): C11 'w7 at kappa=0.5 up to 4.78' - supremum is 4.789 (R4-5).
+  Confirmed: a is {0,1}-valued, cut at e^-5 gives the listed evidence sets; C3-C8, C10 reproduce; C14 holds in the sense that no a, gamma, K p, pivotality or capital line uses an EVT AIC.
+  Conventions needed that the section text does not give (reproduced once adopted, no finding): blocker of a non-breaching world recorded as 'itself' with strength 1;
+    pivotality formula sum_{w != v} p(w) gamma(w,v) (1-p(v)) is given only in outputs.txt; kappa=1 on the grid is tested as K >= 1-1e-9, which is why w5's kappa=1 line is 2.15 (gamma(w5,w1)=5e-7).
+
+Could not be rebuilt: nothing outright. Stored GH VaR/ES are reproducible only by re-running the authors' seeded simulation, not from the description.
+Findings: 6 (0 at 1.0, 1 at 0.6, 4 at 0.3, 1 at 0.0).

@@ -1,0 +1,92 @@
+R5 claims audit of section_worked.tex against outputs.txt, backtest_results.csv, graded_results.csv
+Claims enumerated and checked: 84 (a table column or a full matrix counted as one claim)
+Correct as written: 75
+Needing correction or qualification: 9 (5 at strength >=0.3 mapped to findings R5-1..R5-5 [claims 5 and 14 share R5-3]; 3 notes R5-6..R5-8)
+No number in any table or in the running text disagrees with the stored outputs beyond rounding; no rounding changes a threshold comparison at 0.95 or 0.5.
+Findings by strength: 1.0: 0; 0.6: 1; 0.3: 4; 0.0: 3
+
+Claim list (claim | result):
+1 D1 = five years to 21 Dec 2018, 1,259 days | OK (2013-12-23..2018-12-21, n=1259)
+2 D2 = twenty years, 5,034 days, spanning 2008 | OK
+3 EVT = GPD peaks over empirical 90% quantile | OK (code tq=0.90)
+4 EVT likelihood spliced: Gaussian KDE body mass 0.9, GPD tail mass 0.1, two parameters in AIC | OK (code)
+5 EVT AIC affects Akaike weights 'and nothing else' | PARTLY: R5-3
+6 EVT outside the nesting order | OK
+7 Backtests are in-window Kupiec and Christoffersen CC of 99% VaR | OK
+8 ES column (8 values) | OK
+9 AIC column (8 values) | OK
+10 exc/n column (8 values) | OK
+11 Kupiec p column (8 values) | OK
+12 CC p column (8 values) | OK
+13 breach indicator column | OK
+14 caption 'AIC (comparable within a window)' | INCONSISTENT with text: R5-3
+15 Kupiec p of table = contour height at pi0=0.01 | OK (recomputed, identical)
+16 s = 1 - p | OK
+17 Normal: Dia(rate>1.5%)=1, K(rate<=1.5%)=0 | OK
+18 Normal contour peaks at 1.85% | OK (93/5034=1.847%, w5)
+19 three heavy-tailed fits K(rate<=1.5%)=1.000 | OK long window only: R5-5
+20 caption: Normal contour entirely right of null | LOOSE: R5-7 (note)
+21 every nesting generalisation fits better | OK
+22 a is {0,1}-valued | OK
+23 cut at e^-5 reproduces companion sets exactly | UNVERIFIABLE from outputs: R5-8 (note)
+24 tau(v) = Kupiec p | OK
+25 Table tab:gamma, 64 entries | OK (all match to 3 dp)
+26 caption: Normals challenge each other at 0.000, tau<1e-6 | OK (5.4e-7, 6.5e-8)
+27 caption: long-window GH weak challenger tau=0.094 everywhere it appears | OK (rows w4,w5,w6)
+28 K p column | OK
+29 r_p column | OK
+30 blocker column and strengths | OK
+31 s_K column | OK
+32 s_CC column | OK
+33 caption pivotality w4=1.39, w3=0.45, others 0 | OK (1.3896, 0.4467)
+34 fig caption lines at 0.95 and kappa=0.5 | OK (code)
+35 both rejected, s=1.000 on either test | OK
+36 both p=0, rho=0 | OK
+37 gamma(w1,w5)=gamma(w5,w1)=0.000; challengers of nothing else | OK
+38 crisp K p=0 for w2,w7,w8 | OK (crisp sets contain non-breaching w4 / w3)
+39 w7,w8 flagged by Christoffersen s_CC>0.95 | OK (0.969, 0.997)
+40 w7,w8 sit in fragile-significant cell | w8 OK; w7 only at kappa=1: R5-1
+41 w2 quiet on both tests | OK (0.092, 0.701)
+42 w2 in excluded cell | OK
+43 w7 denied only by w3 | OK
+44 tau(w3)=0.447 | OK
+45 rho(w7)=0.553 | OK
+46 w8 and w2 both blocked by w4, tau=0.695 | OK
+47 rho=0.305 | OK
+48 at kappa=0.5 EVT significant, other two not | OK
+49 at kappa=1 none is | OK
+50 w4 overturns w2 and w8 at 0.695 each, 1.39 | OK
+51 w4 concurs with w1 (no breach) | OK
+52 w3 second 0.45 overturning w7 | OK
+53 no other world overturns a breach | OK
+54 GH has five parameters | OK (code)
+55 w4 is the principal blocker | OK
+56 OOS would most plausibly lower tau(w4) | NOT A RESULT: R5-6 (note)
+57 CC tenability tau(w3)=0.137, tau(w4)=0.318 | OK
+58 rho(w7)=0.863 | OK (0.8633)
+59 rho(w2)=rho(w8)=0.682 | OK (0.6817)
+60 all four breaching worlds significant at kappa=0.5 | OK
+61 w6 stays 1 | OK
+62 audit order w4 then w3 unchanged | OK (0.637 > 0.137)
+63 rho(w6)=1; challengers w2 and w8 both breach | OK
+64 s_K=0.467 | OK
+65 s_CC=0.974 | OK
+66 clustered exceedances in 2008 | OK (w6: 18 of 46 in 2008, 8 in 2009; ind_p=0.0085)
+67 quiet on unconditional, loud on conditional (cells) | OK at 0.95
+68 joint min{0.974,1}=0.974 | OK
+69 kappa=1 supremum 4.06% for w6, = ES(w2)=4.060 | OK (4.0601)
+70 limited by short-window Student-t | OK
+71 3.18% for w7 | OK (3.1814)
+72 kappa=0.5 EVT certifies up to 4.78% | GRID ARTEFACT, should be 4.79: R5-2
+73 D1 weights EVT 0.44, GH 0.56 | OK (0.4392, 0.5608)
+74 AIC gap 0.49 | OK (0.4885)
+75 D2 GH 1.00 to four decimals | OK (0.99999993)
+76 condition holds for every t on D2 | FALSE for t<=6.9e-8: R5-4
+77 holds for every t>0.439 on D1, fails for t<=0.439 with H_t empty | OK (boundary 0.43924)
+78 threshold rule rejects on D1, accepts on D2 | OK
+79 majority and 3-of-4 accept on D2 (3 of 4), reject on D1 (1 of 4) | OK
+80 neither quota is an endorsement, P(H_t)=0<t | OK
+81 only unanimity is | OK
+82 unanimity rejects on both windows, Normal never breaches | OK
+83 Normal pierced 93 times against 50 expected | OK (50.34)
+84 exceedances cluster in 2008 | OK (28 of 93 in 2008, 14 in 2009)

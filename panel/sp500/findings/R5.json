@@ -1,0 +1,74 @@
+[
+ {
+  "id": "R5-1",
+  "reviewer": "R5",
+  "target": "C-other",
+  "strength": 0.6,
+  "title": "w7 is placed in the 'fragile-significant' cell, but at the stated thresholds (0.95, kappa=0.5) it lies in the 'certified' quadrant",
+  "evidence": "Sentence (section_worked.tex l.157-161): \"The crisp analysis gave all three breaching worlds other than $w_6$ the verdict $\\K p=0$; $w_7$ and $w_8$ are flagged by the Christoffersen test ($s_{\\mathrm{CC}}>0.95$) and so sit in the fragile-significant cell\". Stored: graded_results.csv w7 K_p=0.5533, cc_p=0.03131 (s_CC=0.9687); w8 K_p=0.3052, s_CC=0.9969. Figure caption (l.145-146): \"Grey lines at $1-\\alpha=0.95$ and $\\kappa=0.5$\"; analysis.py draws axhline(0.5), axvline(0.95) and labels the upper-right quadrant 'certified', lower-right 'fragile-significant'. Recompute: w7 has s_CC=0.969>0.95 and rho=0.553>=0.5, so in Figure fig:plane it sits ABOVE the kappa line, in the 'certified' quadrant; only w8 (rho=0.305) is in the fragile-significant quadrant. The sentence is correct only for the crisp reading (kappa=1, K p=0), but it uses the present tense 'sit' directly under the figure whose cells are cut at kappa=0.5, and the same paragraph then says \"At $\\kappa=0.5$ the EVT breach is risk-significant\". The cell is also backtest-specific: on Kupiec s_K(w7)=0.368 and s_K(w8)=0.906 are both below 0.95, so on the unconditional test both are in the excluded cell (the text does say 'Christoffersen', so that part is stated). Under the Christoffersen-tenability sensitivity (rho(w8)=0.682) w8 also leaves the cell.",
+  "recommendation": "\"In the crisp analysis (kappa=1) $w_7$ and $w_8$, both flagged by the Christoffersen test ($s_{\\mathrm{CC}}>0.95$; neither is flagged by Kupiec), sat in the fragile-significant cell ... In the graded analysis at $\\kappa=0.5$ (the grey line of Figure fig:plane), $w_7$ ($\\rho=0.553$) moves to the certified-with-misfit quadrant; $w_8$ ($\\rho=0.305$) stays fragile-significant and $w_2$ stays excluded.\""
+ },
+ {
+  "id": "R5-2",
+  "reviewer": "R5",
+  "target": "C11",
+  "strength": 0.3,
+  "title": "'certifies up to 4.78%' is a grid artefact; the supremum is ES(w7)=4.789, i.e. 4.79%",
+  "evidence": "Sentence (l.198-201): \"The supremum of the lines certified at $\\kappa=1$ is $4.06\\%$ for $w_6$ (every $c<\\ES_{0.99}(w_2)=4.060$ ...) and $3.18\\%$ for $w_7$; at $\\kappa=0.5$ the EVT world certifies up to $4.78\\%$.\" Stored: outputs.txt 'w7 EVT D2: ES=4.79 c*(kappa=1)=3.18 c*(kappa=0.5)=4.78'; backtest_results.csv ES(w7)=4.789181. analysis.py evaluates K p_c on cs=np.linspace(2,6,401) (step 0.01) and prints the largest grid point: 4.78 is the last grid point below 4.7892. Recompute: for 3.1814<=c<4.7892, K p_c(w7)=1-tau(w3)=0.5533>=0.5; the supremum is 4.7892 -> 4.79, which is what the same sentence's convention gives for w6 (sup = ES(w2)=4.0601 -> 4.06) and what Table tab:worlds prints as ES(w7). 4.06 and 3.18 are unaffected (4.0601, 3.1814). No verdict at c=4.0 changes.",
+  "recommendation": "\"at $\\kappa=0.5$ the EVT world certifies every $c<\\ES_{0.99}(w_7)=4.79\\%$\" (and report suprema, not grid maxima, in outputs.txt)."
+ },
+ {
+  "id": "R5-3",
+  "reviewer": "R5",
+  "target": "C14",
+  "strength": 0.3,
+  "title": "Table caption says AIC is 'comparable within a window' while the text says the EVT AIC is 'only roughly comparable'; 'nothing else' omits the t>0.439 range derived from the weights",
+  "evidence": "Text (l.16-18): \"Its AIC is therefore only roughly comparable with the fully parametric families; this affects the Akaike weights of Section sec:ensembles and nothing else, because EVT is outside the nesting order.\" Caption of Table tab:worlds (l.41-42): \"AIC (comparable within a window)\". These contradict each other for w3 and w7. 'Nothing else' is correct for gamma, rho, blockers and pivotality (analysis.py admissible(): nest_rank['EVT']=None so AIC of EVT never enters a(w,v)), but the D1 weights (EVT 0.4392, GH 0.5608) rest on an EVT-vs-GH AIC gap of only 0.488 (2833.1041-2832.6156), and the stated range 'every $t>0.439$ on $D_1$' and '$H_t=\\emptyset$ for $t\\le0.439$' inherit that dependence directly. The accept/reject verdicts of the threshold rule do not change (neither EVT nor GH breaches on D1).",
+  "recommendation": "Caption: \"AIC (comparable within a window for the three parametric families; the EVT value is a spliced-likelihood AIC and only roughly comparable)\". Text: \"this affects the Akaike weights of Section sec:ensembles, and with them the threshold $0.439$ quoted there, and nothing else\"."
+ },
+ {
+  "id": "R5-4",
+  "reviewer": "R5",
+  "target": "C9",
+  "strength": 0.3,
+  "title": "'for every t on D2' is literally false for t below about 7e-8 (GH weight is 1 - 6.9e-8, not 1)",
+  "evidence": "Sentence (l.216-220): \"on $D_2$: GH $1.00$ to four decimals), so the thresholded average ... satisfies the condition of Proposition prop:thresh for every $t$ on $D_2$ and for every $t>0.439$ on $D_1$\". Stored: outputs.txt tests only t in {0.25,0.44,0.5,0.9,0.95}. Recompute from backtest_results.csv AICs: D2 weights = (7e-284, 1.2e-12, 6.87e-8, 0.99999993); H_t={w: P(w)>1-t} is empty for t<=6.87e-8, so P(H_t)=0<t there, exactly the failure mode the text describes on D1. The D1 side checks: weights (2.6e-53, 1.4e-8, 0.43924, 0.56076), gap 0.48849 -> 0.49, condition holds for t>0.43924 and fails at t=0.4392. Verdicts (D1 reject, D2 accept) are correct. No practical consequence.",
+  "recommendation": "\"for every $t>7\\times10^{-8}$ (in practice, every $t$) on $D_2$ and for every $t>0.439$ on $D_1$\"."
+ },
+ {
+  "id": "R5-5",
+  "reviewer": "R5",
+  "target": "C-other",
+  "strength": 0.3,
+  "title": "'for the three heavy-tailed fits, K(rate<=1.5%)=1.000' holds for the long window only; the scope is not stated in the sentence",
+  "evidence": "Sentence (l.56-58): \"for the Normal, $\\Diam_x(\\text{rate}>1.5\\%)=1$ and $\\K_x(\\text{rate}\\le1.5\\%)=0$ (its contour peaks at $1.85\\%$); for the three heavy-tailed fits, $\\K_x(\\text{rate}\\le1.5\\%)=1.000$ to three decimals.\" Stored (outputs.txt, statistical-coordinate block): long window w6, w7, w8: K=1.000 (recomputed 0.99977, 0.99962, 0.999997); short window w2: 0.852, w3: 0.976, w4: 0.765. The Normal half holds on both windows (w1 and w5: Dia=1.000, K=0.000), but the peak 1.85% = 93/5034 is w5 only (w1 peaks at 34/1259 = 2.70%). The scope is implied by the preceding sentence about the figure, not stated.",
+  "recommendation": "\"for the long-window Normal $w_5$ ... (its contour peaks at $1.85\\%$); for the three long-window heavy-tailed fits $w_6,w_7,w_8$, $\\K_x(\\text{rate}\\le1.5\\%)=1.000$ to three decimals (on the short window the corresponding values are $0.852$, $0.976$, $0.765$).\""
+ },
+ {
+  "id": "R5-6",
+  "reviewer": "R5",
+  "target": "C-other",
+  "strength": 0.0,
+  "title": "'would most plausibly lower tau(w4) and raise the endorsements it blocks' has no stored result behind it",
+  "evidence": "Sentence (l.176-178): \"An out-of-sample (rolling or hold-out) backtest ... would most plausibly lower $\\tau(w_4)$ and raise the endorsements it blocks.\" No out-of-sample backtest exists in outputs.txt, backtest_results.csv or graded_results.csv. The direction is consistent with the stored count (w4: 14 exceedances against 12.59 expected, so more exceedances move the Kupiec p down from 0.695), but the same argument applied to w3 (10 against 12.59 expected) would first RAISE tau(w3)=0.447 and lower rho(w7)=0.553, which sits 0.053 above kappa=0.5. The sentence is a conjecture and is worded as one; flagged so it is not read as a result.",
+  "recommendation": "\"...and, since $w_4$ already shows more exceedances than expected (14 against 12.6), would be expected to lower $\\tau(w_4)$; we have not run it. The same change could raise $\\tau(w_3)$ (10 against 12.6) and lower $\\rho(w_7)$.\""
+ },
+ {
+  "id": "R5-7",
+  "reviewer": "R5",
+  "target": "C-other",
+  "strength": 0.0,
+  "title": "Figure caption: 'the Normal contour sits entirely to the right of [the null]' is loose",
+  "evidence": "Caption of Figure fig:contours (l.66-67). A contour is positive on all of (0,1); stored height of the w5 contour at the null is the Kupiec p = 6.48e-8 (backtest_results.csv), not zero. Recomputed: the set where the w5 contour is >=0.05 is [1.50%, 2.24%], and it is >=1e-6 from 1.07% upward. True to plotting accuracy, not literally.",
+  "recommendation": "\"the Normal contour is negligible at the null (height $6\\times10^{-8}$); its $95\\%$ cut is $[1.50\\%,2.24\\%]$\"."
+ },
+ {
+  "id": "R5-8",
+  "reviewer": "R5",
+  "target": "C-other",
+  "strength": 0.0,
+  "title": "'its cut at e^{-5} reproduces the companion's evidence sets exactly' cannot be checked against the stored outputs",
+  "evidence": "Sentence (l.81-82). outputs.txt prints the cut sets under the heading 'Crisp cut a(w,v) >= e^{-5} reproduces the companion paper's evidence sets' but analysis.py only prints them; there is no stored copy of the companion's sets and no comparison in the code. What IS verifiable: a is {0,1}-valued (stored matrix), every nesting generalisation has lower AIC (D1: 3073.6 > 2867.7 > 2832.6; D2: 16135.9 > 14886.8 > 14831.9), so any cut level in (0,1] gives the same sets.",
+  "recommendation": "Either list the companion's evidence sets in the appendix and assert equality in code, or write \"its cut at any level in $(0,1]$ gives the evidence sets $w_1\\to\\{w_1,w_2,w_4,w_5\\}$, ..., which are those of the companion paper\"."
+ }
+]

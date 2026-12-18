@@ -1,0 +1,56 @@
+[
+ {
+  "id": "R4-1",
+  "reviewer": "R4",
+  "target": "C9",
+  "strength": 0.6,
+  "title": "EVT spliced \"density\" in the stored AIC does not integrate to 1; as described (body carrying mass 0.9) the Akaike weights flip to EVT 1.00 on both windows",
+  "evidence": "Stored EVT AIC (2833.104 on D1, 14864.927 on D2) is reproduced to 1e-6 only by: Gaussian KDE fitted to the body observations alone (x<=u), scipy default Scott bandwidth, evaluated in-sample and multiplied by 0.9 WITHOUT renormalising over (-inf,u]. That KDE puts only 0.9872 (D1) / 0.9912 (D2) of its mass below u, so the spliced function has total mass 0.9885 / 0.9921 and is not a density. Renormalising so the body really carries mass 0.9 (what the text says) gives EVT AIC 2803.94 (D1) and 14785.13 (D2), i.e. shifts of -29.2 and -79.8, against GH 2832.62 and 14831.94. Akaike weights then: D1 EVT 1.0000 / GH 0.0000 (stored 0.44 / 0.56); D2 EVT 1.0000 / GH 0.0000 (stored GH 1.00); the D1 bound t>0.439 disappears. Bandwidth is also unspecified in the text: Silverman without renormalising gives D1 AIC 2836.97, weights EVT 0.10 / GH 0.90. The accept/reject outputs of the threshold rule do not change (EVT and GH agree on the breach within each window), and no relational quantity (a, gamma, K p, pivotality, capital lines) uses the EVT AIC. Reproduce: python3 /home/claude/work/RSG/panel/sp500/scratch_R4/stageA.py --nogh (prints all eight AIC variants per window), then the weight table from the snippet at the end of the session: w_EVT = 1/(1+exp(-(AIC_GH-AIC_EVT)/2)).",
+  "recommendation": "Renormalise the body density (or state plainly that the spliced likelihood is improper and drop EVT from the Akaike weights); state bandwidth and fitting sample. Report the weights as not robust; keep only the decision outputs, which are. Strength 0.6 because decisions survive; read literally as numbers, C9 is overturned."
+ },
+ {
+  "id": "R4-2",
+  "reviewer": "R4",
+  "target": "w8",
+  "strength": 0.3,
+  "title": "GH VaR/ES are Monte Carlo (1.5M draws, global seed), not stated in the text; w8 exceedance count is seed-dependent (39 or 40)",
+  "evidence": "My independent GH MLE reproduces the stored AIC to 1e-9 (14831.940135) and the stored exceedance count 39, but exact VaR/ES (root of sf, numerical integral of the fitted density) are VaR 3.5886, ES 4.7068 against stored 3.5972, 4.7172 (table prints 4.72; exact rounds to 4.71). Authors' code draws 1.5M variates under np.random.seed(0). Re-simulating at my fitted parameters with 12 seeds: VaR sd 0.0076, ES sd 0.012 (range 4.684-4.728); the realised loss 3.5867 lies 0.002 below the exact VaR, and 4 of 12 seeds give 40 exceedances, i.e. Kupiec p 0.129 instead of 0.094 (s_K 0.871 instead of 0.906). The stored count agrees with the exact quantile, so the stored backtest is right, but only by the draw. No effect at c=4.0: w8 breaches under every seed and so never blocks. Reproduce: python3 /home/claude/work/RSG/panel/sp500/scratch_R4/stageA.py ; python3 /home/claude/work/RSG/panel/sp500/scratch_R4/gh_mc.py",
+  "recommendation": "Compute GH VaR by root-finding and ES by quadrature (deterministic); report ES(w8)=4.71. Say in the text how VaR/ES are obtained."
+ },
+ {
+  "id": "R4-3",
+  "reviewer": "R4",
+  "target": "w4",
+  "strength": 0.3,
+  "title": "w4 ES and VaR carry Monte Carlo error in the second decimal (3.05 stored, 3.06 exact)",
+  "evidence": "Same AIC to 1e-9 (2832.615563). Exact VaR 2.3858, ES 3.0594; stored 2.3800, 3.0466 (differences 0.006 and 0.013, about 1.3 and 1.9 MC sd: 12-seed sd 0.0043 and 0.0067 at 1.5M draws). Exceedance count is robust: 14 in 12/12 seeds and under the exact VaR (neighbouring losses 2.3596 and 2.3986), so tau(w4)=0.695 and every K p stand. Consequence is confined to the second decimal of ES(w4) and to the lines it limits (c* of w2, w4, w8: 3.05/3.06 rather than 3.04 on the grid). Reproduce: python3 /home/claude/work/RSG/panel/sp500/scratch_R4/stageA.py ; python3 /home/claude/work/RSG/panel/sp500/scratch_R4/gh_mc.py",
+  "recommendation": "Replace simulation by quadrature; report ES(w4)=3.06."
+ },
+ {
+  "id": "R4-4",
+  "reviewer": "R4",
+  "target": "w2",
+  "strength": 0.3,
+  "title": "Student-t ES is biased low by the truncated quantile average (4.060 stored vs 4.063 closed form; w6 5.693 vs 5.696)",
+  "evidence": "AIC, VaR and all backtest quantities for w2 and w6 match my fit (AIC to 1e-6, VaR to 5e-5). ES by the closed form mu+s*f(q)/(1-a)*(nu+q^2)/(nu-1), at scipy's own t.fit parameters (nu=2.684, 2.708): 4.0629 (D1) and 5.6963 (D2); stored 4.0601 and 5.6925. The authors average t.ppf over linspace(0.99, 1-1e-7, 400000), which cuts the top 1e-7 of a tail with nu<3. Two-decimal table values are unchanged (4.06, 5.69) and both still breach; the text's three-decimal 'ES_0.99(w_2)=4.060' should be 4.063. Reproduce: python3 /home/claude/work/RSG/panel/sp500/scratch_R4/stageA_cmp.py (last two lines).",
+  "recommendation": "Use the closed-form Student-t ES; correct 4.060 to 4.063 in the significance-curve paragraph."
+ },
+ {
+  "id": "R4-5",
+  "reviewer": "R4",
+  "target": "C11",
+  "strength": 0.3,
+  "title": "'EVT 20y certifies up to 4.78% at kappa=0.5' is a grid artefact; the supremum is ES(w7)=4.79",
+  "evidence": "K p_c(w7) is a step function: 1 for c<ES(w3)=3.181, 0.553 for 3.181<=c<ES(w7)=4.789, 0 above. Supremum of lines with K>=0.5 is 4.789 -> 4.79. The stored 4.78 is the largest point of the 0.01 grid linspace(2,6,401) below 4.789. The two other numbers of C11 are reported as suprema (4.06=ES(w2) rounded, 3.18=ES(w3) rounded), so the sentence mixes conventions. All 16 stored grid values in outputs.txt are reproduced on the same grid. Reproduce: python3 /home/claude/work/RSG/panel/sp500/scratch_R4/stageB.py (lines 'exact sup ... | grid ... | stored ...').",
+  "recommendation": "Report the suprema from the ES values directly: 4.79 for w7 at kappa=0.5 (and, with R4-4, 4.06 stays for w6)."
+ },
+ {
+  "id": "R4-6",
+  "reviewer": "R4",
+  "target": "C9",
+  "strength": 0.0,
+  "title": "'for every t on D2' holds only for t above the second Akaike weight (6.9e-8)",
+  "evidence": "On D2 the weights are GH 0.99999993, EVT 6.87e-8; H_t is empty for t<=6.87e-8, exactly the situation the text describes for D1 at t<=0.439. Reproduce: python3 /home/claude/work/RSG/panel/sp500/scratch_R4/stageB.py (line 'D2 second weight').",
+  "recommendation": "Write 'for every t above 1e-7' or 'for every practically relevant t'."
+ }
+]

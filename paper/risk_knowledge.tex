@@ -1,0 +1,2496 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage[expansion=false]{microtype}
+\usepackage{booktabs,graphicx,enumitem,xcolor,array}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../fig/}{../risk_note/}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{protocol}[theorem]{Protocol}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\K}{\mathsf{K}}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\Diam}{\Diamond}
+\newcommand{\Hes}{\mathsf{H}}
+\newcommand{\Bx}{\Box}
+\newcommand{\evid}{\Gamma}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\imp}{\Rightarrow}
+\newcommand{\ES}{\mathrm{ES}}
+\newcommand{\VaR}{\mathrm{VaR}}
+\newcommand{\TVaR}{\mathrm{TVaR}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\Unif}{\mathrm U}
+\newcommand{\risksig}{\mathrm{rs}}
+\newcommand{\statsig}{\mathrm{ss}}
+\newcommand{\Luk}{\L{}ukasiewicz}
+\newcommand{\God}{G\"odel}
+\newcommand{\Blk}{B}
+\newcommand{\pv}{\mathrm{p}}
+\DeclareMathOperator*{\esssup}{ess\,sup}
+
+\title{\textbf{Risk Knowledge in the Era of AI}\\[4pt]
+\large Statistics, models and agents in one graded Kripke semantics}
+\author{Hirbod Assa\\[2pt]\small School of Mathematics and Statistics, University College Dublin}
+\date{Draft, November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent What it means to know a risk has always been contested. In the quantitative
+disciplines, risk knowledge is a certified perception: a claim, computed from a model, that an
+institution is prepared to stand behind. Certification does not rest on the model alone. It is
+produced in several layers, none of which settles it: statistics asks whether the conclusion
+could be an artefact of the sample; modelling asks whether it would survive an equally
+defensible alternative model; and agents, human or artificial, review the analysis and its
+reported claims, and their verdict closes the chain. Statistics and modelling are well
+understood in isolation. The agentic layer is not, and it is increasingly occupied by AI
+systems that both produce quantitative claims and review them. We propose one framework in
+which the three layers are treated alike, a fuzzy extension of Kripke semantics: a claim is
+certified to the degree that it holds at every alternative the available evidence leaves live,
+each alternative weighted by how live it is. A layer is a choice of alternatives (parameter
+values, models, reviewers) and of what keeps them live. In this setting the $p$-value is the
+possibility of the null and a valid test is knowledge that is factive with a stated error
+rate; risk significance is certification against credible rival models; and the standing of
+a claim before a panel of agents is a certification over reviewers, not a vote. Three results
+govern how layers combine, for any number of them: each layer contains the one below, joint
+certification is the weakest layer's degree, and no layer can be read off the others. The
+framework also marks the limits of risk knowledge. A Fitch-type paradox shows that no design
+can certify a truth it is too weak to detect, and the same holds when ``knowing'' is defined
+by any sufficiently cautious risk measure of the certificate, from Value-at-Risk (which is
+power) to Tail Value-at-Risk; for backtests and parametric triggers this fixes in advance which
+errors a validation can catch. Across all layers, a Popperian or a Lakatosian choice of who may
+challenge decides how much can be certified. We illustrate on S\&P~500 tail risk, which we put
+before a panel of AI reviewers: the panel withdrew two certificates that statistics and
+modelling had granted, and exposed where a rule for coupling the layers fails.
+\end{abstract}
+
+\noindent\textbf{Keywords:} risk knowledge; model risk; statistical significance; graded
+modal logic; Kripke semantics; possibility theory; backtesting; Value-at-Risk; expected
+shortfall; AI review; Fitch's paradox.
+
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{What it means to know a risk}
+
+Risk is the part of the future that quantitative disciplines claim to know without knowing the
+future. A bank knows that its one-day tail loss exceeds its capital line; an insurer knows
+that a rainfall trigger is a one-in-ten-year event; a regulator knows that a model is fit for
+purpose. None of these is a belief in the ordinary sense, and none is knowledge of a fact
+that has happened. Each is a \emph{certified perception}: a claim computed from a model that an
+institution is prepared to stand behind, to sign off, and to be audited on. What licenses the
+certificate has always been contested. The debates over model risk, over Value-at-Risk against
+expected shortfall, over backtesting, and over the role of validation committees are, at
+bottom, debates over when a quantitative claim about risk counts as known
+\citep{Artzner1999,AcerbiTasche2002,McNeilFreyEmbrechts2015,FedSR117}.
+
+The difficulty is that the certificate does not rest on the model alone. Three questions are
+asked of any risk claim, and they are not the same question asked more loudly.
+
+\emph{Could it be noise?} The claim was computed from a finite sample. This is
+\emph{sampling uncertainty}, and statistics answers it with a test, a $p$-value and a level.
+
+\emph{Would it survive another model?} The claim was computed under one model, one window and
+one set of assumptions, and an equally defensible alternative might overturn it. This is
+\emph{challenge uncertainty}. A test is silent on it by design, because a test varies the
+sample and holds the model fixed.
+
+\emph{Was it done, and reported, correctly?} The data may not be what the analyst believes, the
+code may not do what the method describes, a verdict may hinge on a random seed or on the
+last row of a file, and the summary may claim more than the results show. This is
+\emph{execution uncertainty}. A comparison of models is silent on it, because it varies the
+model and holds the analysis fixed. It is the province of agents: a validation team, a second
+line, a supervisor, and now panels of AI reviewers.
+
+Statistics and model comparison are each well understood. The agentic layer is not: in
+practice it is a committee whose acceptance rule is rarely written down. And it is precisely
+the layer that artificial intelligence is now entering, both as the author of quantitative
+analyses and as their reviewer.
+
+\subsection{Three layers, one semantics}
+
+We propose to treat the three layers as instances of one object, a fuzzy (graded) extension of
+Kripke's possible-world semantics for knowledge \citep{Hajek1998,RadzikowskaKerre2002}. A claim
+$p$ is a function on a set $W$ of possibilities; an evidence relation $\gamma(w,v)\in[0,1]$
+says how live the alternative $v$ remains when standing at $w$; and the claim is
+\emph{certified} at $w$ to the degree
+\[
+\K_\gamma p(w)=\inf_v\big(\gamma(w,v)\imp p(v)\big),
+\]
+that is, to the degree that it holds at every alternative the evidence leaves live, each
+counted by how live it is. ``Knowledge'' in this paper means certification in this sense, not
+justified true belief: $\K$ says nothing about anyone's state of mind. A layer is a choice of
+what the alternatives are and of what keeps them live (Table~\ref{tab:ladder}).
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{p{2.1cm}p{3.6cm}p{3.6cm}p{3.6cm}}
+\toprule
+ & \textbf{Layer 1: statistics} & \textbf{Layer 2: models} & \textbf{Layer 3: agents} \\
+\midrule
+Question & could it be noise? & would it survive another model? & was it done and reported
+correctly? \\
+Uncertainty & sampling & challenge & execution \\
+Possibilities & parameter values & models, windows, scenarios & reviewers (human or AI) \\
+Held fixed & the model & the analysis & --- \\
+Evidence relation & a valid $p$-value function & admissibility $\times$ credibility & every
+reviewer a challenger; graded findings \\
+Fed from below by & --- & layer 1's verdict on each challenger & --- (feeds layer 2) \\
+Calibration & factive with confidence $1-\alpha$ & exactly factive, relative to the declared
+challengers & none yet \\
+Coordinate & $s$ & $\rho$ (risk significance) & $\eta$ (review) \\
+Developed in & Section~\ref{sec:stat} & Section~\ref{sec:risk} & Section~\ref{sec:panel} \\
+\bottomrule
+\end{tabular}
+\caption{The three layers of risk knowledge. Each varies what the layer to its left holds
+fixed, and uses that layer's verdicts as the credibility of its own challengers.}
+\label{tab:ladder}
+\end{table}
+
+Within this one semantics the three layers recover familiar objects and add new ones. In the
+statistical layer the $p$-value is exactly the possibility that the null is still live, $1-\pv$
+is the certification of the alternative, and the Neyman--Pearson guarantee is the statement
+that this certification is \emph{factive with confidence}: a false claim is certified at
+$1-\alpha$ in at most a fraction $\alpha$ of samples (Theorem~\ref{thm:conf}). In the model
+layer the alternatives are rival models, credible to the degree that they pass their own
+statistical tests; the resulting \emph{risk significance} is exactly factive relative to a
+pre-committed list of challengers, and a representation theorem sorts the acceptance rules of
+practice: unanimity over models is a certification, model averaging and majority votes are not
+(Section~\ref{sec:evdec}). In the agentic layer the alternatives are reviewers, and the
+standing of a claim is the certification over reviewers, unchanged by a reviewer who repeats
+another, and not a vote (Proposition~\ref{prop:panel}).
+
+\subsection{How the layers combine, and what they cannot do}
+
+Three results govern the combination, for any number of layers. Each layer contains the one
+below as the case in which nothing new may vary (Proposition~\ref{prop:escalation}).
+Certification across layers is the minimum of the layers' coordinates, so no layer compensates
+for another (Theorem~\ref{thm:kjoint}). And the coordinates are independent: a risk claim can be
+statistically decisive and fragile to rival models, robust to rival models and statistically
+quiet, and either with a statement of it that review overturns (Theorem~\ref{thm:kindep}).
+
+The framework also marks limits, which we regard as part of what risk knowledge is. First,
+every layer must decide who may challenge, and two classical answers are available: Popper's,
+in which any credible alternative may object, and Lakatos's, in which only a rival at least as
+rich may object. The first certifies less and the second more, and on real data the choice
+decides the verdict (Section~\ref{sec:poplak}). Second, a Fitch-type paradox: no design can
+certify ``this claim is true and I am too weak to detect it'' (Section~\ref{sec:fitch}). We show
+that this holds whenever ``knowing'' is defined by a sufficiently cautious risk measure of the
+random certificate, from Value-at-Risk, which turns out to be power, to Tail Value-at-Risk
+(Section~\ref{sec:riskmeasure}). For a VaR backtest or a parametric trigger, this fixes before any
+data are seen which errors a validation can catch and which it cannot.
+
+\subsection{Why now: AI}
+
+Quantitative claims about risk are increasingly produced, and increasingly reviewed, by
+machine-learning systems whose acceptance rules nobody wrote down. A model is deployed because
+it scored best; a trigger is priced because an ensemble agreed; a report is approved because an
+automated reviewer raised no objection. The agentic layer has always existed as committees and
+second lines; what is new is that it can now be instantiated at scale, by agents that share
+training with the author they review. A formal semantics matters here in two directions. It
+tells a human what a machine's claim amounts to, by naming the alternatives it survived. And
+it can be applied to the machine's own rule, to ask whether that rule is a certification over
+any set of alternatives at all. Our illustration does both: the S\&P~500 analysis of this paper
+was written with an AI author and then put before a panel of five AI reviewers, whose findings
+withdrew two certificates that statistics and modelling had granted
+(Section~\ref{sec:sppanel}).
+
+\subsection{Plan}
+
+Section~\ref{sec:ops} sets out the graded Kripke semantics, the representation theorem, and the
+five components of a layer. Sections~\ref{sec:stat}--\ref{sec:severity} develop the statistical
+layer, Sections~\ref{sec:risk}--\ref{sec:evdec} the model layer, and Section~\ref{sec:panel} the
+agentic layer. Section~\ref{sec:combine} proves the combination results, and
+Section~\ref{sec:poplak} sets out the Popperian and Lakatosian designs. Sections~\ref{sec:fitch}
+and~\ref{sec:riskmeasure} treat the limits of risk knowledge. Section~\ref{sec:worked} runs the
+S\&P~500 example through all three layers. Section~\ref{sec:general} places other quantitative
+methods in the same template, and Sections~\ref{sec:objections}--\ref{sec:limits} answer
+objections, review related work, state what is new, and list limitations. The mathematics of
+the individual layers is largely known and is credited where used; what we claim is the
+unification, the combination results, and the limits.
+
+%=====================================================================
+\section{Graded Kripke semantics: one operator for every layer}
+\label{sec:ops}
+
+Every layer of the ladder uses the same operator. This section fixes it once; the layers
+differ only in what the worlds are, what the relation is built from, and what ties
+endorsement to truth.
+
+\subsection{Residuated structure}
+
+Fix a left-continuous t-norm $\otimes$ on $[0,1]$ with residuum $a\imp b=\sup\{c: a\otimes
+c\le b\}$ and residual negation $\neg a=a\imp0$. The three standard cases are
+\Luk{} ($a\otimes b=\max\{0,a+b-1\}$, $a\imp b=\min\{1,1-a+b\}$, $\neg a=1-a$), \God{}
+($a\otimes b=\min\{a,b\}$, $a\imp b=1$ if $a\le b$ else $b$, $\neg a=\ind\{a=0\}$) and
+product ($a\otimes b=ab$, $a\imp b=\min\{1,b/a\}$, $\neg a=\ind\{a=0\}$). In every case
+$a\imp b=1$ iff $a\le b$, $1\imp b=b$, $a\imp\cdot$ is monotone and $\cdot\imp b$ is
+antitone, and $\otimes$ distributes over suprema \citep{Hajek1998}. Only \Luk{} has an
+involutive negation, and that is the fact that selects it in Section~\ref{sec:stat}.
+
+\subsection{Worlds, relations, operators}
+
+Let $W$ be a non-empty set of worlds and $\gamma:W\times W\to[0,1]$ an \emph{evidence
+relation}: $\gamma(w,v)$ is the degree to which $v$ is a live challenger when reasoning from
+$w$. A \emph{proposition} is a map $p:W\to[0,1]$; it is \emph{crisp} if it takes values in
+$\{0,1\}$, and we identify a crisp $p$ with the set $\{p=1\}$.
+
+\begin{definition}[Endorsement, possibility, hesitation]
+\label{def:ops}
+For a proposition $p$ and world $w$,
+\begin{align}
+(\K_\gamma p)(w) &= \inf_{v\in W}\big(\gamma(w,v)\imp p(v)\big), \label{eq:K}\\
+(\Diam_\gamma p)(w) &= \sup_{v\in W}\big(\gamma(w,v)\otimes p(v)\big), \label{eq:D}\\
+(\Hes_\gamma p)(w) &= (\Diam_\gamma p)(w)-(\K_\gamma p)(w). \label{eq:H}
+\end{align}
+We write $\K,\Diam,\Hes$ when $\gamma$ is clear. A \emph{register} is any operator
+$M:[0,1]^W\to[0,1]^W$; $\K_\gamma$ and $\Diam_\gamma$ are the \emph{relational} registers.
+\end{definition}
+
+$\K p(w)$ is the degree to which $p$ holds at every challenger, each counted to the degree it
+is live; $\Diam p(w)$ the degree to which $p$ holds at some live challenger; $\Hes p$ the
+margin between the two, the zone in which $p$ is neither certifiable nor excludable. When
+$\gamma$ and $p$ are crisp, $\K p(w)=\min_{v\in\evid(w)}p(v)$ and $\Diam p(w)=
+\max_{v\in\evid(w)}p(v)$ with $\evid(w)=\{v:\gamma(w,v)=1\}$, the operators of the companion
+paper.
+
+\begin{lemma}[Crisp targets]
+\label{lem:crisp}
+Let $A\subseteq W$ and $p=\ind_A$. For every left-continuous t-norm,
+$(\Diam p)(w)=\sup_{v\in A}\gamma(w,v)$ and $(\K p)(w)=\neg\sup_{v\notin A}\gamma(w,v)$
+(with $\sup\emptyset=0$). In particular, under \Luk{}, $(\K p)(w)=1-\sup_{v\notin A}\gamma(w,v)$;
+under \God{} and product, $(\K p)(w)=\ind\{\gamma(w,v)=0\ \text{for all}\ v\notin A\}$.
+\end{lemma}
+\begin{proof}
+$\gamma\otimes1=\gamma$ and $\gamma\otimes0=0$ give the first claim. For the second,
+$\gamma\imp1=1$ and $\gamma\imp0=\neg\gamma$, so $(\K p)(w)=\inf_{v\notin A}\neg\gamma(w,v)
+=\neg\sup_{v\notin A}\gamma(w,v)$ by the residuation law $(\sup_ia_i)\imp b=\inf_i(a_i\imp b)$,
+valid for every left-continuous t-norm. This
+is $1-\sup_{v\notin A}\gamma(w,v)$ under the involutive negation and
+$\ind\{\sup_{v\notin A}\gamma(w,v)=0\}$ under the Gödel/product negation.
+\end{proof}
+
+The lemma is the whole reason the paper works under \Luk{}: a graded relation applied to a
+crisp claim yields a graded endorsement, among the three standard t-norms, only under the
+involutive negation of \Luk{}. Under \God{}
+or product, $\K$ of a crisp claim is crisp, and the gradation of $\gamma$ is visible only
+through $\Diam$.
+
+\subsection{The representation theorem}
+
+\begin{theorem}[Representation; \citealp{RadzikowskaKerre2002,WuMiZhang2003,MiZhang2004,SheWang2009}]
+\label{thm:rep}
+A register $M$ equals $\K_\gamma$ for some evidence relation $\gamma$ if and only if
+\begin{enumerate}[label=\textup{(R\arabic*)},leftmargin=2.6em,itemsep=1pt]
+\item $M$ preserves arbitrary meets: $M\big(\inf_i p_i\big)=\inf_i Mp_i$ for every family;
+\item $M$ commutes with implication by constants: $M(a\imp p)=a\imp Mp$ for all $a\in[0,1]$.
+\end{enumerate}
+The relation is unique and is recovered by $\gamma(w,v)=\inf\{b\in[0,1]:(Mp_{v,b})(w)=1\}$,
+where $p_{v,b}$ equals $1$ off $v$ and $b$ at $v$. The dual statement characterises
+$\Diam_\gamma$ by preservation of joins and of $a\otimes\cdot$.
+\end{theorem}
+
+The theorem is a graded Jónsson--Tarski representation \citep{JonssonTarski1951}; its crisp
+case says that an operator is a Kripke box iff it preserves arbitrary intersections. We do
+not reprove it. Its use here is as a \emph{test}: a candidate acceptance rule either satisfies
+(R1)--(R2), in which case it is an endorsement over a recoverable challenger relation, or it
+fails one of them, in which case no challenger relation reproduces it. On a finite $W$ with
+the \Luk{} residuum, (R1) reduces to binary meets; under \God{} and product it does not
+\citep{Assa2026QM}, which is a second, independent reason for the \Luk{} choice.
+
+\subsection{Elementary properties}
+
+\begin{proposition}[Factivity, duality, monotonicity; cf.\ \citealp{Assa2026QM}]
+\label{prop:basic}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item $\K_\gamma p\le p$ for every $p$ if and only if $\gamma(w,w)=1$ for every $w$
+(\emph{factive} iff \emph{reflexive}). Dually $p\le\Diam_\gamma p$ for all $p$ iff $\gamma$ is
+reflexive.
+\item Under \Luk{}, $\Diam_\gamma p=1-\K_\gamma(1-p)$.
+\item If $\gamma\le\gamma'$ pointwise then $\K_{\gamma'}p\le\K_\gamma p$ and
+$\Diam_{\gamma'}p\ge\Diam_\gamma p$ for every $p$: a more demanding relation endorses less
+and leaves more possible.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) If $\gamma(w,w)=1$ the $v=w$ term of \eqref{eq:K} is $1\imp p(w)=p(w)$, so $\K p(w)\le
+p(w)$. Conversely if $\gamma(w,w)=b<1$ take $p=p_{w,b}$: then $\gamma(w,v)\imp p(v)=1$ for
+$v\ne w$ and $\gamma(w,w)\imp b=1$, so $\K p(w)=1>b=p(w)$. For the dual, reflexivity gives $p(w)=\gamma(w,w)\otimes p(w)\le
+\Diam p(w)$; if $\gamma(w,w)=b<1$ take $p=\ind_{\{w\}}$, so $\Diam p(w)=b<1=p(w)$. (ii) $1-\K(1-p)(w)=1-\inf_v
+\min\{1,1-\gamma+1-p\}=\sup_v\max\{0,\gamma+p-1\}$. (iii) $\cdot\imp b$ is antitone and
+$\cdot\otimes b$ monotone.
+\end{proof}
+
+Factivity is the formal content of ``endorsement implies truth.'' In the companion paper it
+was secured by assuming reflexivity; here it is an exact correspondence, and the direction
+matters: the statistical operator of Section~\ref{sec:stat} is \emph{not} reflexive, and
+Theorem~\ref{thm:conf} says precisely what replaces factivity there.
+
+
+\subsection{A layer, in five components}
+\label{sec:fivecomp}
+
+Every layer below fills in the same five components; the operator and its logic are fixed once.
+
+\begin{definition}[The epistemology of a quantitative method]
+\label{def:template}
+A \emph{quantitative method} in the sense of this paper is a way of producing claims from
+models and information. Its \emph{epistemology} is a tuple
+$\mathcal E=(W,\ \mathcal I,\ \gamma_{\mathcal I},\ \otimes,\ \mathcal C)$ in which
+\begin{enumerate}[label=\textup{(E\arabic*)},leftmargin=2.6em,itemsep=1pt]
+\item $W$ is the set of \emph{possibilities}: the things that could be the case about which the method's
+claims are evaluated (hypotheses, models, scenarios, forecasts, measurement conditions);
+\item $\mathcal I$ is the \emph{information}: what the method has to go on (a sample, an
+inventory of fitted models, a log of past claims);
+\item $\gamma_{\mathcal I}:W\times W\to[0,1]$ is the \emph{evidence relation}: the degree to
+which $v$ is left live as a challenger of $w$ by the information;
+\item $\otimes$ is the \emph{logic}: the t-norm whose residuum defines endorsement
+$\K_{\gamma}$ and possibility $\Diam_\gamma$ (Definition~\ref{def:ops});
+\item $\mathcal C$ is the \emph{calibration}: the property that ties endorsement to truth---exact
+factivity (reflexivity of $\gamma_{\mathcal I}$); factivity with confidence $1-\alpha$
+(Definition~\ref{def:conffact}), available when the method supplies a sampling law for
+$\mathcal I$ at each $w$; its anytime form, $\Pr_w(\exists t:\K q\ge1-\alpha)\le\alpha$ for
+$q(w)=0$, when $\mathcal I$ accrues in time; or something else the method can defend.
+\end{enumerate}
+A claim $p$ is \emph{significant for the method at stringency $\kappa$}, at the world in
+force $w$, when $(\K_\gamma p)(w)\ge\kappa$; its \emph{hesitation} $(\Hes_\gamma p)(w)$ is
+what a cut at $\kappa$ discards; and a proposed acceptance rule \emph{belongs to the method's
+epistemology} iff it satisfies (R1)--(R2) of Theorem~\ref{thm:rep} for the method's $\otimes$
+(for a rule defined only on crisp propositions, the crisp restriction used in
+Proposition~\ref{prop:thresh}), in which case its relation is recoverable.
+\end{definition}
+
+The three ways of validating a claim are then three choices of calibration on one
+structure, not three structures. Evidence (Fisher) is $\K_\gamma$ itself, graded and
+relational. Decision (Neyman--Pearson) is the cut $\K_\gamma p\ge1-\alpha$ together with a
+calibration that makes the cut safe. The combination (e-values) is the same cut with a
+calibration uniform over stopping times. Table~\ref{tab:instances} lists the three layers
+built in this paper and sketches three further instances; the sketches are programmatic.
+
+%=====================================================================
+\section{Layer 1: statistical significance}
+\label{sec:stat}
+
+\begin{quote}\small
+\textbf{Layer 1 in brief.} \emph{Uncertainty:} sampling. \emph{Worlds:} the hypotheses.
+\emph{Held fixed:} the model. \emph{Relation:} a valid contour, built from the sample.
+\emph{Calibration:} factivity with confidence. \emph{Coordinate:} $s$.
+\end{quote}
+
+\subsection{Contours}
+
+Let $\{P_\theta:\theta\in\Theta\}$ be a statistical model and $x$ the observed data.
+
+\begin{definition}[Valid contour]
+\label{def:valid}
+A family of maps $\pi_x:\Theta\to[0,1]$, one for each possible $x$, is a \emph{valid
+contour} if $\Pr_\theta\big(\pi_X(\theta)\le\alpha\big)\le\alpha$ for every $\theta\in\Theta$
+and $\alpha\in[0,1]$. It is \emph{normalised} if $\sup_\theta\pi_x(\theta)=1$ for every $x$.
+\end{definition}
+
+The $p$-value function $\pi_x(\theta)=\Pr_\theta(T_\theta\ge T_\theta(x))$ of any test
+statistic is valid (exactly for continuous $T$, conservatively for discrete), and is
+normalised when $T_\theta$ is minimised over $\theta$ at the point estimate, as for a
+likelihood-ratio statistic. The relative likelihood $R_x(\theta)=L_x(\theta)/\sup L_x$,
+calibrated through Wilks' theorem, is asymptotically valid \citep{Assa2026QM}. Validity is
+the possibility-theoretic calibration of \citet{Martin2021}: $\pi_x$ is a possibility
+distribution on $\Theta$.
+
+\begin{definition}[Possibility and necessity measures]
+\label{def:posnec}
+For a contour $\pi_x$ and $A\subseteq\Theta$, the \emph{possibility measure} and the
+\emph{necessity measure} induced by the data $x$ are
+\[
+\Pi_x(A)=\sup_{\theta\in A}\pi_x(\theta),\qquad
+N_x(A)=1-\Pi_x(\Theta\setminus A)=1-\sup_{\theta\notin A}\pi_x(\theta)
+\]
+\citep{Zadeh1978,DuboisPrade1988}.
+\end{definition}
+
+$\Pi_x(A)$ is the tenability of the most tenable hypothesis inside $A$; $N_x(A)$ is the degree
+to which everything outside $A$ is untenable. If some hypothesis outside $A$ is fully
+tenable, $N_x(A)=0$; if every hypothesis outside $A$ is ruled out, $N_x(A)=1$. For a
+normalised contour $N_x(A)\le\Pi_x(A)$, and $N_x(A)>0$ forces $\Pi_x(A)=1$. By
+Lemma~\ref{lem:crisp}, on the statistical world structure defined next these are the modal
+operators on crisp claims: $\Diam_x\ind_A=\Pi_x(A)$ for every t-norm and, under \Luk{},
+$\K_x\ind_A=N_x(A)$. We use $\Pi_x,N_x$ only to credit this identity and write
+$\Diam_x,\K_x$ elsewhere.
+
+\subsection{The statistical world structure}
+
+\begin{definition}[Statistical evidence relation]
+\label{def:statrel}
+Let $W^{\statsig}=\Theta$ and $\gamma_x(\theta,\theta')=\pi_x(\theta')$ for all
+$\theta,\theta'$. Write $\K_x,\Diam_x,\Hes_x$ for the operators of
+Definition~\ref{def:ops} over $\gamma_x$.
+\end{definition}
+
+The relation is constant in its first argument: every hypothesis is challenged by exactly
+those hypotheses the data leave tenable, to the degree they are tenable, regardless of where
+one stands. This is the structural signature of a sampling-based verdict---it privileges no
+working model---and it is why $\K_x p(\theta)$ does not depend on $\theta$. We write $\K_x p$
+for the common value. By Lemma~\ref{lem:crisp}, for a null $\Theta_0\subseteq\Theta$ and the
+crisp propositions $q_0=\ind_{\Theta_0}$ (``the null is tenable'') and
+$q_1=\ind_{\Theta\setminus\Theta_0}$ (``the null is false''):
+
+\begin{theorem}[The $p$-value is the possibility of the null]
+\label{thm:pval}
+Let $\pi_x$ be a contour and $\pv(x)=\sup_{\theta\in\Theta_0}\pi_x(\theta)$ the $p$-value of
+the composite null. Then
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item for every t-norm, $\Diam_x q_0=\pv(x)=\Pi_x(\Theta_0)$;
+\item under \Luk{}, $\K_x q_1=1-\pv(x)=N_x(\Theta\setminus\Theta_0)$;
+\item under \Luk{}, if $\sup_{\theta\notin\Theta_0}\pi_x(\theta)=1$, then
+$\Diam_x q_1=1$ and $\Hes_x q_1=\pv(x)$. The condition holds when a normalised $\pi_x$ attains
+its maximum outside $\Theta_0$, or is continuous with $\Theta_0$ of empty interior.
+\end{enumerate}
+Under \God{} or product, $\K_x q_1=\ind\{\pv(x)=0\}$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:crisp} with $A=\Theta_0$ for (i) and $A=\Theta\setminus\Theta_0$ for (ii).
+For (iii), $\Diam_x q_1=\sup_{\theta\notin\Theta_0}\pi_x(\theta)=1$ by hypothesis, and $\Hes_x q_1=1-(1-\pv(x))$.
+\end{proof}
+
+\begin{corollary}[Rejection is endorsement at stringency $1-\alpha$]
+\label{cor:reject}
+Under \Luk{}, for every $\alpha\in[0,1]$,
+\[
+\pv(x)\le\alpha\quad\Longleftrightarrow\quad\K_x q_1\ge1-\alpha
+\quad\Longleftrightarrow\quad\Diam_x q_0\le\alpha .
+\]
+\end{corollary}
+
+\begin{example}[One Gaussian observation]
+\label{ex:gauss}
+Let $X\sim N(\mu,1)$, $H_0:\mu\le0$, and take the one-sided $p$-value function
+$\pi_x(\mu)=\Pr_\mu(X\ge x)=1-\Phi(x-\mu)$, which is valid and increasing in $\mu$ with
+supremum $1$. Then $\Pi_x(\Theta_0)=\sup_{\mu\le0}\pi_x(\mu)=\pi_x(0)=1-\Phi(x)$ is the
+usual $p$-value, and $N_x(\{\mu>0\})=\K_xq_1=\Phi(x)$. For $x=1.64$: $\Diam_xq_0=\pv=0.05$,
+$\K_xq_1=0.95$, and the test rejects at $\alpha=0.05$ exactly because the endorsement of
+the alternative reaches $1-\alpha$. For $x=3$: $\pv=0.0013$ and $\K_xq_1=0.9987$; the
+rejection is the same, the hesitation is some thirty-seven times smaller.
+\end{example}
+
+Three readings follow. The $p$-value \emph{is} the degree to which the null remains a live
+possibility, not an approximation to it. The level $\alpha$ \emph{is} a stringency on
+endorsement of the alternative, the same object as the stringency $\kappa$ of the risk
+verdict below. And the hesitation $\Hes_x q_1=\pv(x)$ (under the condition of
+Theorem~\ref{thm:pval}(iii)) is the quantity that a binary rejection
+throws away: two datasets that both reject at $\alpha=0.05$ with $\pv=0.049$ and $\pv=10^{-6}$
+have hesitations $0.049$ and $10^{-6}$ about the alternative; the decision is the same, the
+evidence is not.
+
+\begin{remark}[The crisp embedding, and why it was degenerate]
+\label{rem:crisp}
+The companion paper embedded a test by taking the worlds to be datasets, the evidence set at
+the observed $w_0$ to be the acceptance region $\mathcal A_\alpha$ augmented by $w_0$ itself,
+and $q(x)=\ind\{x\in\mathcal A_\alpha\}$. Because $w_0$ is in its own evidence set and $q$ is
+the indicator of the rest of that set, $\K q(w_0)=\min\{q(w_0),1,\dots,1\}=q(w_0)$: the
+acceptance region is inert, and the proposition is defined by the test it is meant to
+explain. Definition~\ref{def:statrel} replaces datasets by hypotheses and the acceptance
+region by the contour; the region returns as the cut $\{\theta:\pi_x(\theta)>\alpha\}$ (the
+confidence set), the $p$-value is derived rather than asserted, and the universal quantifier of
+endorsement is the supremum over the null in the $p$-value of a composite hypothesis.
+\end{remark}
+
+\subsection{The seam: validity is factivity with confidence}
+
+The operator $\K_x$ is not factive. By Proposition~\ref{prop:basic}(i) factivity requires
+$\gamma_x(\theta,\theta)=\pi_x(\theta)=1$ at the true $\theta$, which for a continuous
+statistic happens with probability zero. A hypothesis that is true is nevertheless left less
+than fully tenable by almost every sample. What replaces factivity is a long-run property.
+
+\begin{definition}[Factive with confidence]
+\label{def:conffact}
+A data-indexed family of operators $\K_X$ on $\Theta$ is \emph{factive with confidence
+$1-\alpha$} if for every crisp $q$ and every $\theta$ with $q(\theta)=0$,
+\[
+\Pr_\theta\big(\K_X q\ge1-\alpha\big)\le\alpha .
+\]
+\end{definition}
+
+\begin{theorem}[Validity $\Leftrightarrow$ confidence-factivity]
+\label{thm:conf}
+Under \Luk{}, the contour $\pi$ is valid if and only if $\K_X$ is factive with confidence
+$1-\alpha$ for every $\alpha\in[0,1]$. In particular, for the test of $\Theta_0$:
+$\Pr_\theta(\K_Xq_1\ge1-\alpha)\le\alpha$ for every $\theta\in\Theta_0$, which is the type-I
+error guarantee of the level-$\alpha$ rule.
+\end{theorem}
+\begin{proof}
+($\Rightarrow$) Let $q(\theta)=0$. By Lemma~\ref{lem:crisp}, $\K_Xq\ge1-\alpha$ iff
+$\sup_{\theta'\in\{q=0\}}\pi_X(\theta')\le\alpha$, which implies $\pi_X(\theta)\le\alpha$;
+hence $\Pr_\theta(\K_Xq\ge1-\alpha)\le\Pr_\theta(\pi_X(\theta)\le\alpha)\le\alpha$.
+($\Leftarrow$) Fix $\theta$ and take $q=\ind_{\Theta\setminus\{\theta\}}$, so $q(\theta)=0$
+and $\K_Xq=1-\pi_X(\theta)$. Confidence-factivity gives $\Pr_\theta(1-\pi_X(\theta)\ge
+1-\alpha)=\Pr_\theta(\pi_X(\theta)\le\alpha)\le\alpha$, which is validity.
+\end{proof}
+
+\begin{remark}[The guarantee is simultaneous; measurability]
+\label{rem:simul}
+Because $\gamma_x$ is constant in its first argument, $\K_Xq$ is one number for all of
+$\Theta$, and for a fixed true $\theta$ every crisp $q$ false at $\theta$ satisfies
+$\K_Xq\le1-\pi_X(\theta)$. Hence
+\[
+\Pr_\theta\big(\exists\,q\ \text{crisp}:\ q(\theta)=0\ \text{and}\ \K_Xq\ge1-\alpha\big)
+=\Pr_\theta\big(\pi_X(\theta)\le\alpha\big)\le\alpha :
+\]
+with probability at least $1-\alpha$, \emph{no} falsehood is endorsed at stringency
+$1-\alpha$. This uniformity over propositions is what justifies calling the property
+factivity, in contrast with the pointwise reflexivity $\gamma(w,w)=1$ that makes the risk
+operator of Section~\ref{sec:risk} exactly factive. For an arbitrary $q$ on an uncountable
+$\Theta$ the supremum defining $\K_Xq$ need not be measurable in $X$; either assume $\pi_x$
+separable in $\theta$ (e.g.\ continuous) or read $\Pr_\theta$ as outer probability. The
+simultaneous event above equals the measurable event $\{\pi_X(\theta)\le\alpha\}$, and each
+single-$q$ event is contained in it, so the
+bounds of Definition~\ref{def:conffact}, Theorem~\ref{thm:conf} and
+Proposition~\ref{prop:evalue} are unaffected.
+\end{remark}
+
+Theorem~\ref{thm:conf} is the formal statement of where the evidence job and the decision
+job meet. The Fisherian operator is a graded, post-data, relational measure of support
+(the evidence job). Its only connection to truth is the Neyman--Pearson guarantee, and that
+guarantee is \emph{exactly} the statement that the operator endorses falsehoods at stringency
+$1-\alpha$ no more than a fraction $\alpha$ of the time (the decision job). The two are not
+rival theories of the same thing; they are the inside and the outside of one operator. A
+reader of \citet{Mayo2018} will say that the error guarantee is what makes the endorsement
+evidential; a reader of \citet{Royall1997} will say that the endorsement is evidential on its
+own and the guarantee is a separate matter of behaviour. The theorem does not adjudicate
+that; it shows that the two readings differ about the name of one equivalence.
+
+\begin{remark}[Not knowledge]
+\label{rem:notknow}
+In the epistemological reading of the programme, $\K$ is the knowledge-grade register and
+factivity is what makes it knowledge. Theorem~\ref{thm:conf} says that knowledge from data is
+available only with an error rate: $\K_X$ is knowledge with confidence, not knowledge. This is
+not a defect of the framework but the exact point at which epistemology has to concede to
+frequentist statistics, and it is sharper than the informal observation that confidence sets
+cover only with probability $1-\alpha$, because it is an equivalence between a property of
+the contour and a property of the modal operator.
+\end{remark}
+
+\subsection{E-values and anytime endorsement}
+
+\begin{proposition}[E-processes give anytime-valid endorsement]
+\label{prop:evalue}
+Let $(E_t(\theta))_{t\ge1}$ be, for each $\theta$, an e-process under $P_\theta$, and set
+$\pi^e_t(\theta)=\min\{1,1/E_t(\theta)\}$ and $\K^e_t=\K_{\gamma^e_t}$ with
+$\gamma^e_t(\theta,\theta')=\pi^e_t(\theta')$, under \Luk{}. Then for every crisp $q$ and
+$\theta$ with $q(\theta)=0$,
+\[
+\Pr_\theta\big(\exists t:\ \K^e_tq\ge1-\alpha\big)\le\alpha .
+\]
+\end{proposition}
+\begin{proof}
+As in Theorem~\ref{thm:conf}, $\K^e_tq\ge1-\alpha$ implies $\pi^e_t(\theta)\le\alpha$, i.e.\
+$E_t(\theta)\ge1/\alpha$; by Ville's inequality $\Pr_\theta(\sup_tE_t(\theta)\ge1/\alpha)\le
+\alpha$.
+\end{proof}
+
+The proposition says that the betting-score reading of evidence \citep{Shafer2021} is a
+graded endorsement operator with a stronger-than-fixed-sample guarantee: factivity with
+confidence, uniformly over stopping rules. The endorsement of the alternative, $1-\pi^e_t$,
+can be read at any time and the guarantee survives. Whether e-processes also satisfy the
+further structure the risk side needs (reflexivity on a set of models, monotonicity in a
+pre-committed relation) is not addressed here.
+
+%=====================================================================
+\section{Layer 1, continued: severity and likelihood}
+\label{sec:severity}
+
+Two classical positions on statistical evidence, error-statistical severity and the likelihood principle, have exact images in the operator.
+
+\begin{proposition}[Severity is endorsement under a monotone contour]
+\label{prop:severity}
+Let $\Theta\subseteq\mathbb R$ and let $\pi_x$ be a contour that is non-decreasing in
+$\theta$ (a one-sided $p$-value function, e.g.\ $\pi_x(\theta)=\Pr_\theta(\bar X\ge\bar x)$
+for a location family). For the claim $C_{\theta_1}=\{\theta>\theta_1\}$, under \Luk{},
+\[
+\K_x\ind_{C_{\theta_1}}=1-\pi_x(\theta_1)=\mathrm{SEV}_x(\theta>\theta_1),
+\]
+where $\mathrm{SEV}_x(\theta>\theta_1)=\Pr_{\theta_1}\big(\text{a result less accordant with
+$C_{\theta_1}$ than $x$}\big)$ is the severity of \citet{MayoSpanos2006} (who define it for
+the claim the test has rejected in favour of; the identity is between the formulas).
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:crisp}, $\K_x\ind_{C_{\theta_1}}=1-\sup_{\theta\le\theta_1}\pi_x(\theta)=
+1-\pi_x(\theta_1)$ by monotonicity. For a one-sided location test, ``less accordant with
+$\theta>\theta_1$'' is $\bar X\le\bar x$, so $\mathrm{SEV}_x(\theta>\theta_1)=
+\Pr_{\theta_1}(\bar X\le\bar x)=1-\Pr_{\theta_1}(\bar X\ge\bar x)=1-\pi_x(\theta_1)$ for a
+continuous statistic.
+\end{proof}
+
+The severity curve $\theta_1\mapsto\mathrm{SEV}_x(\theta>\theta_1)$ that Mayo recommends
+reporting is therefore the endorsement curve $\theta_1\mapsto\K_x\ind_{C_{\theta_1}}$, and
+Theorem~\ref{thm:conf} is the statement that reading it at $1-\alpha$ is a level-$\alpha$
+procedure. The error-statistical reading of the evidence job---that a claim is warranted to
+the degree it has survived a severe test---is thus the same number as the possibilistic
+reading, over the hypotheses. Over the models, the risk coordinate $\K_\gamma
+p(w_0)$ is the degree to which the breach has survived the admissible challengers, the
+closest structural analogue of severity that challenge uncertainty allows; it differs in
+having no sampling calibration behind it, as Section~\ref{sec:risk} records.
+
+The likelihood position is also present. The relative likelihood $R_x(\theta)$ is a
+normalised contour, asymptotically valid after Wilks calibration, and the operator built
+from it is the likelihood register of \citet{Assa2026QM}: $\K_x\ind_A=1-\sup_{\theta\notin
+A}R_x(\theta)$ is one minus the maximum likelihood ratio against $A$. Royall's claim that
+the likelihood ratio alone measures evidence is, in the operator, the choice of $R_x$ rather
+than a $p$-value function as the relation. The two choices give the same operator only if
+$\pi_x=R_x$ pointwise; a monotone transform of $R_x$---which is what Wilks calibration
+supplies asymptotically---gives the same nested family of confidence sets, reached at
+different levels, but a different graded operator. The dispute
+survives the formalisation as a dispute about which contour to use, not about whether the
+object is an endorsement.
+
+%=====================================================================
+\section{Layer 2, models: risk significance}
+\label{sec:risk}
+
+\begin{quote}\small
+\textbf{Layer 2 in brief.} \emph{What layer 1 cannot see:} it varies the sample and holds the
+model fixed, so it is silent on whether the conclusion would survive another model.
+\emph{Uncertainty:} challenge. \emph{Worlds:} models, windows, scenarios. \emph{Held fixed:}
+the analysis itself (data handling, code, the statement of the result). \emph{Relation:}
+admissibility times tenability, where the tenability is layer 1's verdict on each
+challenger. \emph{Calibration:} exact factivity, relative to the pre-committed relation.
+\emph{Coordinate:} $\rho$.
+\end{quote}
+
+\subsection{Worlds and the evidence relation}
+
+A risk world is a complete modelling situation---a fitted family on a calibration window, a
+scenario---and $W^{\risksig}$ is the institution's inventory of such worlds, with the world in
+force written $w_0$. A risk proposition is induced by a risk measure $\varrho$ and a line $c$:
+$p_c(w)=\ind\{\varrho(w)>c\}$ (written $p$ when $c$ is fixed), or graded by distance past the line. The evidence relation
+encodes the institution's pre-committed standard of challenge, and in the graded setting it
+has a natural two-factor form.
+
+\begin{definition}[Admissibility and tenability]
+\label{def:riskrel}
+Let $a:W\times W\to[0,1]$ be a \emph{structural admissibility}, with $a(w,w)=1$, recording
+whether and how strongly $v$ is a legitimate challenger of $w$ on structural grounds
+(nesting, information-criterion margin, calibration window, scenario membership). Let
+$\tau:W\to[0,1]$ be a \emph{tenability}, the degree to which world $v$ is itself consistent
+with the data---in the application, a valid $p$-value of $v$'s own adequacy. The
+\emph{risk evidence relation} is
+\[
+\gamma(w,v)=\begin{cases}1,&v=w,\\ a(w,v)\,\tau(v),&v\ne w.\end{cases}
+\]
+\end{definition}
+
+The tenability factor is the point at which statistics feeds the risk verdict: a challenger
+whose own coverage the data reject is a weak challenger, however well it fits structurally.
+This is the graded content of the supervisory phrase ``credible alternative''
+\citep{FedSR117}, and it is where the companion paper's informal ``AIC-admissibility''
+becomes a number. The relation is reflexive by construction, so $\K_\gamma$ is exactly factive
+(Proposition~\ref{prop:basic}(i)); it is in general neither symmetric (nesting is directional)
+nor transitive.
+
+\subsection{The verdict}
+
+\begin{definition}[Graded risk significance]
+\label{def:rs}
+The \emph{risk endorsement} of $p$ at $w$ is $(\K_\gamma p)(w)$, the \emph{risk $p$-value} is
+$r_p(w)=1-(\K_\gamma p)(w)$, and $p$ is \emph{risk-significant at stringency $\kappa$} at $w$
+if $(\K_\gamma p)(w)\ge\kappa$. The \emph{crisp verdict} is $\kappa=1$.
+\end{definition}
+
+\begin{proposition}[Form of the graded verdict]
+\label{prop:riskform}
+Let $W$ be finite and $p$ crisp, and work under \Luk{}, with the convention
+$\max\emptyset=0$. Then
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item $(\K p)(w)=1-\max_{v:\,p(v)=0}\gamma(w,v)$ and $r_p(w)=\max_{v:\,p(v)=0}\gamma(w,v)$:
+the risk $p$-value is the strength of the strongest denying challenger;
+\item $(\Diam p)(w)=\max_{v:\,p(v)=1}\gamma(w,v)$, and $\Hes p(w)=\Diam p(w)-\K p(w)$;
+\item $\K p\le p$ (exact factivity), so a world that does not itself breach has $\K p(w)=0$
+and $r_p(w)=1$;
+\item under \God{} or product, $(\K p)(w)=\ind\{\gamma(w,v)=0\ \forall v\ \text{with}\
+p(v)=0\}$, the crisp verdict over the support of $\gamma$.
+\end{enumerate}
+The \emph{graded blocking set} is $\Blk_p(w)=\{(v,\gamma(w,v)):p(v)=0,\ \gamma(w,v)>0\}$ and
+the \emph{graded pivotality} of $v$ is $\varpi_p(v)=\sum_{w\ne v}p(w)\,\gamma(w,v)\,(1-p(v))$,
+the total strength with which $v$ overturns \emph{breaching} worlds other than itself.
+\end{proposition}
+\begin{proof}
+Lemma~\ref{lem:crisp} and Proposition~\ref{prop:basic}(i).
+\end{proof}
+
+\begin{corollary}[The crisp verdict as a cut]
+\label{cor:cut}
+With $\tau\equiv1$, $a$ the information-criterion admissibility of
+Section~\ref{sec:worked} (an Akaike relative likelihood), and the crisp relation
+$\evid(w)=\{v:a(w,v)\ge e^{-\Delta/2}\}$, the
+\God{} verdict of Proposition~\ref{prop:riskform}(iv) over $\gamma'=\ind_{\evid}$ is the
+crisp verdict of the companion paper with information-criterion margin $\Delta$.
+\end{corollary}
+
+\begin{proposition}[Monotonicity and pre-commitment]
+\label{prop:mono}
+If $a\le a'$ and $\tau\le\tau'$ pointwise then $\K_{\gamma'}p\le\K_\gamma p$ and
+$r'_p\ge r_p$. Risk significance at stringency $\kappa$ under the more demanding relation
+implies it under the less demanding one, not conversely.
+\end{proposition}
+\begin{proof}
+$\gamma\le\gamma'$ and Proposition~\ref{prop:basic}(iii).
+\end{proof}
+
+The proposition is what makes pre-commitment meaningful: an institution cannot manufacture
+risk significance by adding challengers or by crediting them with more tenability, only by
+dropping or discounting them, which a disclosed relation makes visible.
+
+\subsection{What risk significance has instead of an error rate}
+
+The statistical operator earns its relation to truth through Theorem~\ref{thm:conf}: it is
+factive with confidence. The risk operator is factive exactly, but only relative to the
+relation $\gamma$: ``endorsed'' means ``no admissible challenger of the declared strength
+denies it,'' and there is no sampling guarantee that the declared challengers are the right
+ones. This is an asymmetry, not a deficiency to be papered over. The statistical verdict
+answers to the long run; the risk verdict answers to an audit of the relation. The two
+coordinates of the next section report both, and neither is a substitute for the other.
+
+%======================================================================
+\section{Two layers, two coordinates}
+\label{sec:two}
+
+Write $s(x)=\K_xq_1=1-\pv(x)$ for the \emph{statistical coordinate}---in the application, the
+endorsement of ``the working model's coverage is wrong''---and $\rho=(\K_\gamma p)(w_0)$ for
+the \emph{risk coordinate}, the endorsement of the breach.
+
+\begin{proposition}[Independence]
+\label{prop:indep}
+For every pair $(s_0,\rho_0)$ in $[0,1]^2$ there is a single inventory
+$(W,a,\tau,p,w_0)$ with $s=s_0$ and $\rho=\rho_0$, where the statistical coordinate is read from the working
+model's own tenability, $s=1-\tau(w_0)$. In particular neither coordinate bounds the other.
+\end{proposition}
+\begin{proof}
+Take $W=\{w_0,v\}$, $p(w_0)=1$, $p(v)=0$, $a(w_0,v)=1$, $\tau(w_0)=1-s_0$ and
+$\tau(v)=1-\rho_0$. Then $s=1-\tau(w_0)=s_0$, and $\gamma(w_0,v)=1-\rho_0$ gives
+$\rho=1-(1-\rho_0)=\rho_0$ by
+Proposition~\ref{prop:riskform}(i). (With the statistical coordinate taken from a contour
+on a separate $\Theta$, as in Definition~\ref{def:statrel}, the same values are obtained
+with $\Theta=\{\theta_0,\theta_1\}$, $\Theta_0=\{\theta_0\}$, $\pi_x(\theta_0)=1-s_0$,
+$\pi_x(\theta_1)=1$.)
+\end{proof}
+
+\begin{proposition}[Joint endorsement is the minimum of the coordinates]
+\label{prop:joint}
+Let $\gamma$ be reflexive, $W^\star=W^{\risksig}\times\Theta$ with $\gamma^\star((w,\theta),(v,\theta'))=
+\gamma(w,v)\otimes\pi_x(\theta')$, and let $p$ be a crisp risk proposition and $q$ a crisp
+statistical proposition, lifted to $W^\star$ by $(p\wedge q)(v,\theta')=\min\{p(v),q(\theta')\}$.
+If $\pi_x$ is normalised then, for every left-continuous t-norm and its residuum,
+\[
+(\K_{\gamma^\star}(p\wedge q))(w,\theta)=\min\big\{(\K_\gamma p)(w),\ \K_xq\big\}.
+\]
+\end{proposition}
+\begin{proof}
+For a crisp target, $\K$ is the infimum over denying worlds of $\gamma^\star\imp0$, and
+the residuation law $(\sup_ia_i)\imp b=\inf_i(a_i\imp b)$, valid for every
+left-continuous t-norm, gives $\K_{\gamma^\star}(p\wedge q)(w,\theta)=
+\neg\sup\{\gamma(w,v)\otimes\pi_x(\theta'):p(v)=0\ \text{or}\ q(\theta')=0\}$. The supremum
+over pairs with $p(v)=0$ and $\theta'$ free is $\sup_{p(v)=0}\gamma(w,v)\otimes
+\sup_{\theta'}\pi_x(\theta')=\sup_{p(v)=0}\gamma(w,v)$, by distributivity of $\otimes$ over
+suprema and normalisation of $\pi_x$; the supremum over pairs with $q(\theta')=0$ and $v$
+free is $\sup_v\gamma(w,v)\otimes\sup_{q(\theta')=0}\pi_x(\theta')=
+\sup_{q(\theta')=0}\pi_x(\theta')$, by reflexivity of $\gamma$. The inner supremum is the
+maximum of the two, $\neg$ is antitone so $\neg\max=\min\neg$, and Lemma~\ref{lem:crisp}
+identifies $\neg\sup_{p(v)=0}\gamma(w,v)$ with $(\K_\gamma p)(w)$ and
+$\neg\sup_{q=0}\pi_x$ with $\K_xq$ under each t-norm.
+\end{proof}
+
+Theorem~\ref{thm:kjoint} extends this to any number of layers and to graded claims. The joint operator is relational, so a certification of ``the breach obtains \emph{and} the
+working model is inadequate'' over the product of the two sets of possibilities is itself an endorsement, and it
+equals the weaker of the two coordinates. The four-fold table of the companion paper is the
+cut of this at $(1-\alpha,\kappa)$, now with degrees (Table~\ref{tab:fourfold}).
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{p{3.1cm}|p{5.1cm}|p{5.1cm}}
+\toprule
+ & $\rho\ge\kappa$: breach endorsed & $\rho<\kappa$: breach not endorsed \\
+\midrule
+$s\ge1-\alpha$: misfit endorsed
+ & \emph{Certified with misfit.} Breach survives challenge; the working model is also
+   flagged. Act, and replace the model.
+ & \emph{Fragile-significant.} Flagged and overturned by a challenger of strength $r_p$;
+   the graded Moorean band. Audit the strongest blocker. \\
+\midrule
+$s<1-\alpha$: misfit not endorsed
+ & \emph{Robust-but-quiet.} Every admissible challenger agrees; the backtest is silent.
+   Endorse on structural grounds.
+ & \emph{Excluded or no breach.} Monitor or close. \\
+\bottomrule
+\end{tabular}
+\caption{The four-fold classification in graded form. $s=1-\pv$ is the endorsement of model
+misfit over the hypotheses; $\rho=\K p(w_0)$ the endorsement of the breach over the
+models. The joint endorsement of the conjunction is $\min\{s,\rho\}$
+(Proposition~\ref{prop:joint}).}
+\label{tab:fourfold}
+\end{table}
+
+\begin{protocol}[Reporting both coordinates]
+\label{prot}
+\leavevmode
+\begin{enumerate}[label=\textbf{P\arabic*.},leftmargin=2.4em,itemsep=2pt]
+\item Declare $p$, $w_0$, the risk measure $\varrho$ and the line $c$.
+\item Pre-commit the relation: the admissibility $a$ (families, nesting rule, margin
+$\Delta$, window family, scenarios) and the tenability $\tau$ (which backtest, which
+$p$-value function).
+\item Fix the stringencies $\kappa$ and $\alpha$.
+\item Report $s=1-\pv$ and $\rho=\K p(w_0)$, with $r_p(w_0)$ and the hesitations.
+\item If $\rho<\kappa$, report the graded blocking set and the highest-pivotality world.
+\item Place $(s,\rho)$ in Table~\ref{tab:fourfold} and act accordingly.
+\end{enumerate}
+\end{protocol}
+
+%======================================================================
+\section{Which rules belong to a layer: evidence versus decision}
+\label{sec:evdec}
+
+The representation theorem decides which acceptance rules are evidential in the sense of
+this paper: a rule is an \emph{endorsement} if it equals $\K_\gamma$ for some relation, and
+a \emph{decision} otherwise. Three classes of rule in risk practice are decided below.
+
+\subsection{Model averaging}
+
+\begin{proposition}[The averaged register is not an endorsement]
+\label{prop:bma}
+Let $P$ be a probability on a finite $W$ with $|W|\ge2$ and $M_Pp=\sum_wP(w)p(w)$ (Bayesian
+model averaging of the conclusion). Then $M_P$ satisfies (R1) if and only if $P$ is a point
+mass $\delta_u$; in particular $M_P$ is an endorsement over some relation only in that case.
+(This is the standard fact that an expectation is a lattice homomorphism iff the measure is
+Dirac, applied to model averaging.)
+\end{proposition}
+\begin{proof}
+If $P$ is not a point mass there are disjoint $A,B$ with $P(A),P(B)>0$; then
+$M_P(\ind_A\wedge\ind_B)=0<\min\{P(A),P(B)\}$, violating (R1). If $P=\delta_u$ then
+$M_Pp=p(u)=\K_\gamma p$ with $\gamma(w,v)=\ind\{v=u\}$.
+\end{proof}
+
+\subsection{Threshold and quota rules}
+
+\begin{proposition}[Threshold acceptance; \citealp{Assa2026QM}]
+\label{prop:thresh}
+Let $P$ be a probability on $W$, $t\in(0,1]$, and $B_tp=\ind\{P(\{p=1\})\ge t\}$ on crisp $p$
+(constant in $w$). Then $B_t$ is the restriction to crisp propositions of $\K_{\ind_\evid}$ for
+some crisp relation $\evid$ if and only if
+\[
+P\big(H_t\big)\ge t,\qquad H_t=\{w:P(w)>1-t\},
+\]
+and then $\evid(w)=H_t$ for all $w$. For uniform $P$ on $n$ worlds and the quota rule
+$t=k/n$, this holds if and only if $k=n$: unanimity is an endorsement, majority and every
+proper quota are not.
+\end{proposition}
+\begin{proof}
+A crisp Kripke box that is constant in $w$ has a constant evidence set (take
+$p=\ind_{\evid(w)}$ to see $\evid(w')\subseteq\evid(w)$ for all $w,w'$), so it is
+$p\mapsto\ind\{\evid_0\subseteq\{p=1\}\}$ for a single set $\evid_0$, and $\evid_0\neq\emptyset$
+because $B_t\ind_\emptyset=\ind\{0\ge t\}=0$ for $t>0$. If $B_t$ has this form then $\evid_0$ is
+contained in every $A$ with $P(A)\ge t$, so
+$\evid_0\subseteq\bigcap\{A:P(A)\ge t\}=H_t$ (a point $w$ lies in every such $A$ iff
+$P(W\setminus\{w\})<t$ iff $P(w)>1-t$), and $B_t\ind_{\evid_0}=1$ forces $P(\evid_0)\ge t$, hence
+$P(H_t)\ge t$. Moreover $\evid_0=H_t$: if $u\in H_t\setminus\evid_0$ then $A=H_t\setminus\{u\}$
+contains $\evid_0$ while $P(A)\le P(W\setminus\{u\})<t$, so $B_t\ind_A=0\ne1=
+\ind\{\evid_0\subseteq A\}$. Conversely if $P(H_t)\ge t$ then $P(A)\ge t\Rightarrow H_t\subseteq A$ by the
+same computation, and $H_t\subseteq A\Rightarrow P(A)\ge P(H_t)\ge t$, so
+$B_t=\ind\{H_t\subseteq\cdot\}$. For uniform $P$, $P(w)=1/n>1-k/n$ iff $k>n-1$.
+\end{proof}
+
+\begin{remark}
+In the application (Section~\ref{sec:worked}) the Akaike weights are so concentrated that
+the thresholded average happens to be relational at the usual thresholds; the equal-weight ensemble that practice
+often prefers is relational only under unanimity. The point of Proposition~\ref{prop:thresh}
+is not that threshold rules are illegitimate decisions; it is that, except under the stated
+condition, no challenger set can be exhibited whose survival they record. A rule that fails
+the condition can be a good policy; it cannot be presented as a claim of support.
+\end{remark}
+
+\subsection{What the seam looks like from each side}
+
+Assembling Sections~\ref{sec:stat}--\ref{sec:two}: the Fisherian $p$-value function is an
+endorsement (it is a necessity measure, hence satisfies (R1)--(R2)); thresholding it at
+$\alpha$ is a decision whose guarantee is the confidence-factivity of the endorsement
+(Theorem~\ref{thm:conf}); the hesitation it discards is the $p$-value itself
+(Theorem~\ref{thm:pval}(iii)). The risk verdict is an endorsement by construction, exactly
+factive relative to its relation, with no sampling guarantee and an audit trail instead.
+Model-averaged acceptance is a decision that is not an endorsement except under
+Proposition~\ref{prop:thresh}. E-value acceptance is an endorsement with an anytime
+guarantee (Proposition~\ref{prop:evalue}). None of this says that a decision that is not an
+endorsement is unscientific, and the framework formalises assertion, not action: a reader from
+the Wald tradition can grant every result and still ask what to do with the batch of steel.
+What the framework does settle is \emph{which rules can honestly be reported as ``the
+conclusion is supported''}, and in risk governance that is the report a supervisor asks for.
+
+%=====================================================================
+\section{Layer 3, agents: the panel}
+\label{sec:panel}
+
+\begin{quote}\small
+\textbf{Layer 3 in brief.} \emph{What layer 2 cannot see:} it varies the model and holds the
+analysis fixed, so it is silent on whether the data, the code, the method and the reported
+statements are right. \emph{Uncertainty:} execution. \emph{Worlds:} reviewers, human or AI agents.
+\emph{Relation:} every reviewer a full challenger, with graded findings; the findings also
+set each challenger's standing in layer 2. \emph{Calibration:} none yet. \emph{Coordinate:}
+$\eta$.
+\end{quote}
+
+The first escalation, from the statistical layer to the risk layer, did not replace the
+first layer; it added a coordinate, and the pair gave a new way of deciding
+(Section~\ref{sec:two}). The second escalation follows the same pattern. Quantitative work is
+increasingly reviewed as well as computed, by committees and now by panels of machine
+reviewers, and increasingly by AI agents. This section adds that review as a third layer of the
+same kind and shows how it couples to the other two; Section~\ref{sec:combine} proves the
+structural results for any number of layers.
+
+\subsection{The panel layer}
+
+Let $R$ be a finite set of \emph{reviewers}. A \emph{finding} is a triple $(r,x,d)$: reviewer
+$r$ objects to a target $x$---a model $v\in W$, or a statement $c$ made by the author---with
+strength $d\in(0,1]$ read from a pre-committed scale. Write $\delta_r(x)$ for the largest
+strength of $r$'s findings against $x$, and $\delta_r(x)=0$ if there is none; we assume
+$\delta_r(x)$ depends on $r$'s own findings only. The proposition ``$r$ has no objection to
+$x$'' is the graded map $n_x:R\to[0,1]$, $n_x(r)=1-\delta_r(x)$.
+
+\begin{definition}[Panel standing]
+\label{def:standing}
+The \emph{panel standing} of a target $x$ is
+$\sigma(x)=\min_{r\in R}n_x(r)=1-\max_{r\in R}\delta_r(x)$.
+\end{definition}
+
+\begin{proposition}[The panel is an endorsement over reviewers]
+\label{prop:panel}
+Let the worlds be the reviewers, $W=R$, with the total relation $\gamma_R\equiv1$ (every
+reviewer is a full challenger of every statement). Then $\sigma(x)=\K_{\gamma_R}n_x$ for every
+t-norm: one fixed relation, with the target entering only through the proposition. Moreover:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item \emph{(monotone)} a further reviewer, or a stronger finding, can only lower $\sigma(x)$;
+\item \emph{(duplication-invariant)} adding a reviewer $r'$ whose findings are dominated, that
+is $\delta_{r'}(x)\le\max_{r\in R}\delta_r(x)$ for every $x$ (in particular a copy of some
+$r\in R$), leaves every $\sigma(x)$ unchanged;
+\item \emph{(not a vote)} for $n\ge2$ reviewers and $1\le m<n$, the rule ``$x$ stands if at least
+$m$ of the $n$ reviewers raise no finding'' is not an endorsement over any crisp relation on
+$R$; with $m=n$ it is, over $\gamma_R$, and is the crisp case of $\sigma$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+$\K_{\gamma_R}n_x=\inf_r(1\imp n_x(r))=\min_rn_x(r)$. (i) and (ii) are properties of a
+minimum. (iii) On crisp $n_x$ the rule is the threshold operator of
+Proposition~\ref{prop:thresh} with $P$ uniform on $R$ and $t=m/n$, which is an endorsement
+if and only if $m=n$, with evidence set $H_1=R$.
+\end{proof}
+
+Item (ii) bears on a concern that is specific to machine panels. Reviewers drawn from the same
+model family are, in the words of one such panel's charter, ``independent in context, not in
+mind.'' Under a vote, reviewers who repeat one another are counted several times; under an
+endorsement a repeated or weaker objection adds nothing, so five reviewers who share a blind
+spot give the standing one would. (Reviewers who are correlated but raise different findings
+still lower $\sigma$.) The price is the usual one: $\sigma(x)=1$ means that no admitted
+reviewer objected, not that $x$ is sound.
+
+\subsection{How the panel couples to the other two layers}
+
+The panel acts in two places, and in opposite directions.
+
+\begin{definition}[The three-layer relation and its coordinates]
+\label{def:three}
+With $a$, $\tau$ as in Definition~\ref{def:riskrel} and $\sigma$ as in
+Definition~\ref{def:standing}, let
+\[
+\gamma(w,v)=a(w,v)\,\tau(v)\,\sigma(v)\quad(v\ne w),\qquad\gamma(w,w)=1 .
+\]
+For a crisp claim $p$ with working world $w_0$, and the author's statement $c$ of the
+conclusion, the three coordinates under \Luk{} are
+\[
+s=1-\tau(w_0),\qquad\rho=(\K_\gamma p)(w_0),\qquad\eta=\min\{\sigma(c),\sigma(w_0)\},
+\]
+where $\rho=1-\max_{v\ne w_0:\,p(v)=0}a(w_0,v)\,\tau(v)\,\sigma(v)$ if $p(w_0)=1$ and $\rho=0$
+otherwise, and where $\eta$ counts a finding against the working model as a finding against
+the statement that rests on it. (We write $\eta$ for the review coordinate; $\pi$ is reserved
+for the $p$-value function of layer~1.)
+\end{definition}
+
+A challenger now needs three things to block a conclusion: structural admissibility,
+credibility on the data, and standing with the panel. A finding against a \emph{challenger}
+lowers its standing and can only raise $\rho$ (Proposition~\ref{prop:basic}(iii)); a finding
+against the \emph{statement} or the working model can only lower $\eta$
+(Proposition~\ref{prop:panel}(i)). The first effect is the reason the
+scale of strengths, and the rule for verifying a finding, must be pre-committed like $a$ and
+$\tau$: a panel that could discredit challengers freely could manufacture endorsement, and
+the disclosed findings against challengers are part of the audit trail.
+
+%=====================================================================
+\section{Combining layers}
+\label{sec:combine}
+
+\subsection{Two theorems for $k$ layers}
+
+A \emph{layer} is a tuple $L_j=(W_j,\gamma_j,p_j,w_j)$: worlds, an evidence relation, a claim
+$p_j:W_j\to[0,1]$ and a working world. Its coordinate is $\rho_j=(\K_{\gamma_j}p_j)(w_j)$.
+The \emph{product} of $k$ layers has worlds $W_1\times\dots\times W_k$, relation
+$\gamma^\star(w,v)=\gamma_1(w_1,v_1)\otimes\dots\otimes\gamma_k(w_k,v_k)$, and the joint claim
+$(p_1\wedge\dots\wedge p_k)(v)=\min_jp_j(v_j)$ (the conjunction is the minimum, not $\otimes$).
+
+\begin{theorem}[Joint endorsement over $k$ layers]
+\label{thm:kjoint}
+Let $\otimes$ be any left-continuous t-norm and suppose $\sup_{v_j}\gamma_j(w_j,v_j)=1$ for
+every $j$ (in particular if each $\gamma_j$ is reflexive, or is a normalised contour). Then,
+for arbitrary graded claims,
+\[
+\big(\K_{\gamma^\star}(p_1\wedge\dots\wedge p_k)\big)(w_1,\dots,w_k)=\min_{1\le j\le k}\rho_j .
+\]
+\end{theorem}
+\begin{proof}
+Fix $j$ and lift $p_j$ to the product. By the residuation law
+$(\sup_ia_i)\imp b=\inf_i(a_i\imp b)$ and the distributivity of $\otimes$ over suprema in
+each argument,
+\[
+\inf_v\Big(\Big[\bigotimes_i\gamma_i(w_i,v_i)\Big]\imp p_j(v_j)\Big)
+=\inf_{v_j}\Big(\Big[\gamma_j(w_j,v_j)\otimes\bigotimes_{i\ne j}\sup_{v_i}\gamma_i(w_i,v_i)\Big]
+\imp p_j(v_j)\Big)=\rho_j ,
+\]
+since each supremum is $1$. And $\K_{\gamma^\star}$ preserves meets (R1), so the endorsement
+of $\min_jp_j$ is the minimum of the endorsements of the lifted $p_j$.
+\end{proof}
+
+Theorem~\ref{thm:kjoint} contains Proposition~\ref{prop:joint} ($k=2$, crisp claims) and
+removes its restriction to crisp claims. It says that certification across layers is
+conjunctive and never compensatory: no layer can make up for another.
+
+\begin{theorem}[Independence of $k$ layers]
+\label{thm:kindep}
+Work under \Luk{} with relations of the form admissibility times tenability, reflexive.
+For every $k\ge1$ and every $(r_1,\dots,r_k)\in[0,1]^k$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=1pt]
+\item there are $k$ layers with $\rho_j=r_j$ for all $j$;
+\item the same holds when all layers share one finite set of worlds $O$, one working world
+$o$ and one tenability function $\tau:O\to[0,1]$, differing only in their claims and
+admissibilities;
+\item in the three-layer structure of Definition~\ref{def:three}, every
+$(s_0,\rho_0,\eta_0)\in[0,1]^3$ is realised on a single inventory with a single reviewer.
+\end{enumerate}
+Hence no coordinate is bounded by, or a function of, the others.
+\end{theorem}
+\begin{proof}
+(b), which implies (a). Let $O=\{o,v_1,\dots,v_k\}$ and $\tau(v_j)=1-r_j$. In layer $j$ let
+$p_j(v_j)=0$ and $p_j=1$ elsewhere, $a_j(o,v_j)=1$ and $a_j(o,v_i)=0$ for $i\ne j$. Then
+$\gamma_j(o,v_j)=1-r_j$ is the only denier's strength and
+$\rho_j=1-(1-r_j)=r_j$ by Proposition~\ref{prop:riskform}(i). (c) Let $W=\{w_0,v\}$,
+$p(w_0)=1$, $p(v)=0$, $a(w_0,v)=1$, $\tau(w_0)=1-s_0$, $\tau(v)=1$, and $R=\{r\}$ with
+$\delta_r(v)=\rho_0$ and $\delta_r(c)=1-\eta_0$. Then $s=s_0$; $\sigma(v)=1-\rho_0$, so
+$\gamma(w_0,v)=1-\rho_0$ and $\rho=\rho_0$; and $\eta=\sigma(c)=\eta_0$.
+\end{proof}
+
+The layers of this paper are not unrelated structures: they share an inventory, and the
+lower layers enter the higher relation through the tenability and standing factors. Parts
+(b) and (c) say that this sharing imposes no relation among the coordinates. In (b) the
+layers use one tenability function and differ in whom they admit as challengers. In (c),
+as in Proposition~\ref{prop:indep}, each coordinate reads the shared quantities at a
+different place: the statistical coordinate at the working world, the risk coordinate at its
+challengers, the panel coordinate at the statement. The coordinates do become related where
+a rule or a claim is designed to relate them: within one layer reflexivity gives
+$\rho\le p(w_0)$, so if the claim's truth at $w_0$ is itself the statistical verdict the
+first two coordinates are tied (the illustration below is such a case); $\eta$ is tied to the
+standing of the working model by Definition~\ref{def:three}; and a derived report such as
+the cap $\min\{\tau(w_0),\K p(w_0)\}$ of Section~\ref{sec:limits} ties them on purpose.
+
+\subsection{What escalation does}
+
+The three layers were introduced one at a time, each because the layer below held something
+fixed. The two theorems make the pattern precise.
+
+\begin{definition}[Escalation]
+\label{def:escalation}
+Given layers $L_1,\dots,L_k$ with certification $C_k=\min_{j\le k}\rho_j$, an
+\emph{escalation} adds a layer $L_{k+1}$ whose worlds are alternatives to something every
+layer $L_1,\dots,L_k$ held fixed, and whose relation may use the verdicts of the lower
+layers as tenability.
+\end{definition}
+
+\begin{proposition}[Escalation is conservative, monotone and not redundant]
+\label{prop:escalation}
+Under the hypotheses of Theorems~\ref{thm:kjoint} and \ref{thm:kindep}:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item \emph{(conservative)} if the new layer admits no challenger,
+$\gamma_{k+1}(w_{k+1},v)=\ind\{v=w_{k+1}\}$, then $\rho_{k+1}=p_{k+1}(w_{k+1})$; if moreover
+the claim holds at the working world, $C_{k+1}=C_k$;
+\item \emph{(monotone)} with the relations of the lower layers left as they were,
+$C_{k+1}=\min\{C_k,\rho_{k+1}\}\le C_k$: the new coordinate can withdraw a certification
+and cannot grant one;
+\item \emph{(not redundant)} $\rho_{k+1}$ is not a function of, nor bounded by,
+$\rho_1,\dots,\rho_k$: for any values of the lower coordinates, every value of
+$\rho_{k+1}$ in $[0,1]$ occurs.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) The infimum in \eqref{eq:K} has the single non-trivial term $1\imp p_{k+1}(w_{k+1})$. (ii)
+is Theorem~\ref{thm:kjoint}. (iii) is Theorem~\ref{thm:kindep}.
+\end{proof}
+
+Item (i) says that each layer contains the one below as the case in which nothing new is
+allowed to vary: a risk assessment with a single model is the model's own answer, and a
+panel that raises no finding leaves the risk verdict as it was. Item (ii) is the sense in
+which the ladder is one of increasing stringency. Item (iii) is the reason to climb it: what
+the higher layer reports cannot be read off the lower ones.
+
+\begin{remark}[The one way a higher layer helps a claim]
+\label{rem:downward}
+Item (ii) holds the lower relations fixed. An escalation is also allowed to act
+\emph{downwards}, by supplying tenability: layer 1's rejection of a challenger, or a layer-3
+finding against one, weakens that challenger in layer 2 and can \emph{raise} $\rho$, by
+Proposition~\ref{prop:mono}. So the complete statement is this. A higher layer lowers a
+certification through its own coordinate, and can raise one only by discrediting a
+challenger that was blocking it. The first effect needs no safeguard. The second is the
+place where the ladder can be abused, and it is why the scale of findings must be
+pre-committed and every finding against a challenger disclosed
+(Section~\ref{sec:panel}, protocol steps with P2 and P4--P5). The illustration of Section~\ref{sec:sppanel}
+shows the first effect, and a case in which the second should not be applied.
+\end{remark}
+
+\subsection{Deciding with three coordinates}
+
+Apply Theorem~\ref{thm:kjoint}, under \Luk{}, to the risk layer $(W,\gamma,p,w_0)$, which is
+reflexive, and the panel layer $(R,\gamma_R,n_c\wedge n_{w_0},r)$, whose relation is
+identically $1$: the degree to which ``the breach obtains, and the statement of it stands''
+is certified is $\min\{\rho,\eta\}$. Adding the statistical layer of
+Definition~\ref{def:statrel} with a normalised contour and the claim $q_1$ (the working
+model is at odds with the data), for which $\K_xq_1=s$, gives $\min\{s,\rho,\eta\}$. The four
+cells of Table~\ref{tab:fourfold} become eight; Table~\ref{tab:three} lists them by the
+coordinates of the conclusion, $\rho$ and $\eta$, with $s$ reported beside each row. A
+backtest alone reports the first coordinate; a model-risk review adds the second; a panel
+adds the third. Protocol~\ref{prot} extends by two steps: pre-commit the reviewers, their
+lenses and the scale of strengths (with P2), and report $\eta$ and the findings that set it,
+including those against challengers (with P4--P5).
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{p{4.2cm}p{4.6cm}p{5.2cm}}
+\toprule
+\textbf{Coordinate below its stringency} & \textbf{What has failed} & \textbf{Action}\\
+\midrule
+none ($\rho\ge\kappa$, $\eta\ge\kappa$) & nothing & certify; if $s\ge1-\alpha$, also replace the
+working model\\
+$\rho$ only & a credible, admissible model in good standing denies the conclusion & audit the
+strongest blocker\\
+$\eta$ only & a reviewer's finding against the statement stands & correct or withdraw the
+statement; the conclusion may still hold\\
+$\rho$ and $\eta$ & both & do not rely on the conclusion\\
+\bottomrule
+\end{tabular}
+\caption{Reading three coordinates. The statistical coordinate $s$ is reported beside each
+row; it flags the working model, not the conclusion.}
+\label{tab:three}
+\end{table}
+
+%=====================================================================
+\section{Who may challenge: Popperian and Lakatosian designs}
+\label{sec:poplak}
+
+The operator, the logic and the calibration constrain each layer; one choice is left open
+in all of them, and it is a choice between two classical accounts of criticism. Every
+layer certifies a claim to the degree that it survives its challengers. \citet{Popper1959,
+Popper1963} let a claim be refuted by anything the evidence leaves standing against it, with
+no requirement that the refuter be a better theory. \citet{Lakatos1970} held that a theory is
+not refuted by an anomaly alone but only by a rival that says more and has had some of that
+surplus confirmed. In our terms the difference sits in the admissibility part of the evidence
+relation: who may object.
+
+\begin{definition}[Popperian and Lakatosian designs]
+\label{def:poplak}
+A layer with evidence relation $\gamma(w,v)=a(w,v)\cdot\tau(v)$ (with $\gamma(w,w)=1$) has a
+\emph{Popperian} design if admissibility does not require the challenger to be better:
+$a(w,v)>0$ for every alternative $v$ the information leaves credible. It has a
+\emph{Lakatosian} design if there is a preorder $\succeq$ on $W$, ranking alternatives by
+content (nesting, data, scope), and $a(w,v)>0$ only if $v\succeq w$: a challenger must be at
+least as rich as what it challenges.
+\end{definition}
+
+\begin{proposition}[Popper is stricter than Lakatos]
+\label{prop:poplak}
+If $a_L\le a_P$ pointwise, then $\K_{a_L\tau}p\ge\K_{a_P\tau}p$ for every claim $p$: a Lakatosian
+restriction of a Popperian design can only raise certificates. If $w^\star$ is maximal for
+$\succeq$ and no $v\ne w^\star$ satisfies $v\succeq w^\star$, then under a Lakatosian design
+$\K p(w^\star)=p(w^\star)$: the top of the order is certified by its own say-so.
+\end{proposition}
+\begin{proof}
+The first claim is Proposition~\ref{prop:mono}. For the second, the only non-trivial term in
+\eqref{eq:K} is $\gamma(w^\star,w^\star)\imp p(w^\star)=p(w^\star)$.
+\end{proof}
+
+On the S\&P~500 inventory the three designs that suggest themselves give the following
+endorsements of the breach (Kupiec tenability, $c=4.0\%$):
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{tabular}{p{5.1cm}ccccc}
+\toprule
+Design of $a$ & Stud-$t$ 20y & EVT 20y & GH 20y & Stud-$t$ 5y & Stud-$t$ 20y$^\ast$\\
+\midrule
+Popperian: every model may challenge every model & 0.305 & 0.305 & 0.305 & 0.305 & 0.092\\
+Rule of Section~\ref{sec:worked} (mixed) & 1.000 & 0.553 & 0.305 & 0.305 & 0.092\\
+Lakatosian: richer family \emph{and} more data & 1.000 & 1.000 & 1.000 & 0.305 & 1.000\\
+\bottomrule
+\multicolumn{6}{l}{\footnotesize $^\ast$ if Stud-$t$ 5y does not breach (ES just below $4.0$).}
+\end{tabular}
+\end{center}
+The rule of Section~\ref{sec:worked} is mixed: its window challenge (same family, other
+window, in either direction) is Popperian, since the short window is not a better theory of
+the tail, only another body of data that could refute; its nesting challenge (a richer family
+on the same window) is Lakatosian. The Lakatosian lattice certifies every long-window breach,
+and the knife-edge of Section~\ref{sec:sppanel} stops mattering, because no five-year model is
+admitted against a twenty-year one; the Popperian design certifies none of them at
+$\kappa=0.5$, because the most credible model that denies the breach, GH 5y, may now object to
+all. The two outer rows bound the middle one, as Proposition~\ref{prop:poplak} requires; the
+middle row is not ordered against the Lakatosian one in general (each admits a challenge the
+other does not), and here happens to lie below it.
+
+The same choice appears in the other two layers. In layer~1 the $p$-value function of a test
+statistic is Popperian in this sense: a parameter value is discredited to the degree the data
+refute it, whatever the alternatives, as in Fisher's test. The relative likelihood
+$R_x(\theta)=L_x(\theta)/\sup L_x$ is Lakatosian: $\theta$ is discredited exactly to the degree
+that a better-fitting rival exists. The first is valid as it stands; the second is calibrated
+only through its sampling law, which turns it back into a $p$-value function. In layer~3 a
+Popperian panel lets any accepted finding count, including the finding that an equally
+defensible execution changes the verdict; a Lakatosian panel lets a finding count only when it
+comes with a better analysis. The disagreement on statement $C_3$ in
+Section~\ref{sec:sppanel} is this choice made by two reviewers: the inference reviewer scored
+the knife-edge a blocker because an equally defensible alternative suffices, the data reviewer
+scored it major because the alternative end date was not shown to be better. The rule drawn
+there, that only findings which discredit a challenger may enter $\gamma$, is likewise a
+Lakatosian restriction of the downward channel.
+
+Proposition~\ref{prop:poplak} gives the trade-off a direction. A Popperian design is more
+stringent and certifies less; a Lakatosian design certifies more but certifies the top of its
+order by default, so it must say what certifies the top, and in a ladder the answer is the
+layer below: GH 20y, unchallenged in the lattice, earns its standing only through its own
+backtest. Neither label is meant as exegesis. The point is that the choice between the two
+accounts of criticism, usually argued about at the level of whole sciences, has to be made
+explicitly, and pre-committed, in every layer of every quantitative method.
+%=====================================================================
+\section{Limits of risk knowledge (I): Fitch's paradox and the paradox of power}
+\label{sec:fitch}
+
+The epistemological reading of $\K$ invites a classical test. Fitch's knowability
+paradox \citep{Fitch1963} starts from two innocent properties of knowledge---factivity,
+$\K p\le p$, and distribution over conjunction---and derives that the Moorean proposition
+$p\wedge\neg\K p$ cannot be known. If every truth is \emph{knowable}, $p\Rightarrow
+\Diamond\K p$ with $\Diamond$ a possibility over epistemic situations, then no Moorean
+proposition is true and every truth is \emph{known}, $p\Rightarrow\K p$: a principle about
+what is possible collapses into a claim about what is actual. The statistical operator of
+Section~\ref{sec:stat} is factive only with confidence. We show what survives, in three
+layers that keep the two modalities of Fitch's argument apart: the realised sample (where
+something is \emph{endorsed}), the sampling distribution (which plays the role of the
+possibility modality: what \emph{could} be endorsed), and the family of designs.
+
+Throughout, $\pi$ is a valid normalised contour, the logic is \Luk{}, and $q$ is crisp.
+
+\subsection{On one sample: the Moorean conjunction is never endorsed}
+
+\begin{proposition}[Self-certification limit on the same data]
+\label{prop:selfcert}
+For every $x$ and crisp $q$, with the graded Moorean proposition
+$m_x=q\wedge(1-\K_xq)$,
+\[
+\K_xm_x=\min\{\K_xq,\ 1-\K_xq\}\le\tfrac12 .
+\]
+With the crisp clause $m'_x=q\wedge\ind\{\K_xq<1-\alpha\}$, $\K_xm'_x<1-\alpha$ for every
+$\alpha\in(0,1)$.
+\end{proposition}
+\begin{proof}
+$1-\K_xq$ is a constant $c$ on $\Theta$ and $\K_xc=(\sup_\theta\pi_x(\theta))\imp c=c$ by
+normalisation; (R1) gives $\K_x(q\wedge c)=\min\{\K_xq,c\}$. For $m'_x$: if
+$\K_xq\ge1-\alpha$ then $m'_x\equiv0$ and $\K_x0=1-\sup\pi_x=0$; otherwise
+$m'_x=q$ and $\K_xq<1-\alpha$.
+\end{proof}
+
+The proposition needs neither factivity nor validity, only normalisation and (R1): on any data, ``$q$, and $q$ is not
+endorsed'' is endorsed at most to one half. This is the graded form of the classical step
+$\K(p\wedge\neg\K p)=0$, and it bounds the degree, which the classical step cannot.
+
+\subsection{Over the sampling distribution: possibility collapses into certainty}
+
+The sampling law supplies the possibility modality that Fitch's argument needs. Call a
+family $r=(r_x)_x$ of crisp propositions on $\Theta$, measurable in $(x,\theta)$, a
+\emph{sample-indexed proposition}; it is \emph{true} at $(\theta,x)$ if $r_x(\theta)=1$ and
+\emph{endorsed} on $x$ if $\K_xr_x\ge1-\alpha$. A constant family is an ordinary proposition.
+
+\begin{definition}[Knowability in probability]
+\label{def:wk}
+Let $\alpha\in(0,1)$. The design satisfies \emph{weak knowability at stringency $1-\alpha$}
+if, for every sample-indexed proposition $r$ and every $\theta$,
+\[
+\text{(WK)}\qquad\Pr_\theta\big(r_X(\theta)=1\big)>0\ \Longrightarrow\
+\Pr_\theta\big(\K_Xr_X\ge1-\alpha\big)>0 :
+\]
+whatever can be true can be endorsed. (Probabilities of endorsement events are outer
+probabilities unless $\pi_x$ is separable in $\theta$; cf.\ Remark~\ref{rem:simul}.)
+\end{definition}
+
+(WK) is a possibility claim, $r\Rightarrow\Diamond\,\text{endorsed}(r)$ with
+$\Diamond=$ ``with positive probability''. Restricted to ordinary (constant) propositions
+it is mild: it asks only that every truth have positive power. Its strength comes, exactly
+as in Fitch's argument, from allowing propositions that mention the sample's own verdict.
+
+\begin{theorem}[Fitch over the sampling distribution]
+\label{thm:fitchsample}
+For a normalised contour and $\alpha\in(0,1)$ the following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item The design satisfies \textup{(WK)} at stringency $1-\alpha$.
+\item Every truth is endorsed almost surely: $\Pr_\theta(\K_Xq\ge1-\alpha)=1$ for every
+measurable crisp $q$ and every $\theta$ with $q(\theta)=1$.
+\item The design identifies the parameter: $\Pr_\theta\big(\sup_{\theta'\ne\theta}
+\pi_X(\theta')\le\alpha\big)=1$ for every $\theta$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i)$\Rightarrow$(ii), Fitch's step. Let $m'_x=q\wedge\ind\{\K_xq<1-\alpha\}$. By
+Proposition~\ref{prop:selfcert}, $\K_xm'_x<1-\alpha$ for every $x$, so
+$\Pr_\theta(\K_Xm'_X\ge1-\alpha)=0$, and by the contrapositive of (WK)
+$\Pr_\theta(m'_X(\theta)=1)=0$. Since $q(\theta)=1$, $m'_X(\theta)=\ind\{\K_Xq<1-\alpha\}$,
+hence $\Pr_\theta(\K_Xq<1-\alpha)=0$.
+(ii)$\Rightarrow$(iii): take $q=\ind_{\{\theta\}}$, for which
+$\K_Xq=1-\sup_{\theta'\ne\theta}\pi_X(\theta')$.
+(iii)$\Rightarrow$(i): on the event $\{r_X(\theta)=1\}$ every denier of $r_X$ lies in
+$\Theta\setminus\{\theta\}$, so $\K_Xr_X\ge1-\sup_{\theta'\ne\theta}\pi_X(\theta')\ge1-\alpha$
+almost surely there; the event has positive probability.
+\end{proof}
+
+This is Fitch's collapse with both modalities in place: (i) speaks of positive probability,
+(ii) of probability one, and the Moorean proposition carries the implication. Unlike the
+classical argument it uses no factivity at all, only (R1) and normalisation through
+Proposition~\ref{prop:selfcert}. And unlike the classical conclusion it comes with a
+characterisation, (iii), that can be checked against the design: weak knowability holds
+exactly when the data reveal the parameter outright, as when $X=\theta$ is observed without
+error on a finite $\Theta$.
+
+\begin{proposition}[Weak knowability fails in continuous designs, with witnesses]
+\label{prop:kpfails}
+Let $\Theta$ be a non-degenerate interval, $\pi$ normalised, and
+$\theta\mapsto\pi_x(\theta)$ continuous for every $x$. Then for every $\theta_0$ and
+$\alpha<1$, $\Pr_{\theta_0}(\K_X\ind_{\{\theta_0\}}\ge1-\alpha)=0$. Consequently \textup{(WK)}
+fails: the proposition $\{\theta_0\}$ is true at $\theta_0$ with probability one and is
+endorsed with probability zero.
+\end{proposition}
+\begin{proof}
+$\K_X\ind_{\{\theta_0\}}=1-\sup_{\theta\ne\theta_0}\pi_X(\theta)=1-\sup_\theta\pi_X(\theta)=0$
+by continuity and normalisation.
+\end{proof}
+
+Point truths are the extreme witnesses. There are two other kinds. For every $q$ whose
+power at a true $\theta$ is below one, its Moorean $m'$ is true with positive probability
+and never endorsed; in the one-observation Gaussian design with the one-sided contour
+$\pi_x(\mu)=1-\Phi(x-\mu)$ (design $D$ of Proposition~\ref{prop:cross}), $q=\{\mu>0\}$ is
+true at $\mu=0.5$ and endorsed at stringency $0.95$ with probability
+$1-\Phi(1.645-0.5)=0.126$, so $m'$ is true there with probability $0.874$. And the
+proposition $r_x=\{\theta:\pi_x(\theta)\le\alpha\}$, ``the truth is something this sample
+finds untenable'', is true with probability $\alpha$ under an exact contour and has
+$\K_xr_x=1-\sup_{\pi_x>\alpha}\pi_x=0$ on every sample: the error event of a confidence set
+is itself an unknowable truth. Condition (ii) says that every test has power one at every
+alternative at level $\alpha$, which is what fails.
+
+\subsection{At the level of the design: known with confidence}
+
+\begin{definition}[Known with confidence]
+\label{def:knownconf}
+Fix $\alpha,\beta\in(0,1)$ with $\alpha+\beta<1$. For crisp $q$ define the crisp, data-free
+operator
+\[
+\K^{\alpha,\beta}q\,(\theta)=\ind\big\{\Pr_\theta(\K_Xq\ge1-\alpha)\ge1-\beta\big\}.
+\]
+\end{definition}
+
+$\K^{\alpha,\beta}$ depends on the design $D$ (the contour and the sampling law) and on
+nothing else; we write $\K_D$ when several designs are in play. It says whether, at the
+true $\theta$, the data would endorse $q$ at stringency $1-\alpha$ with probability at least
+$1-\beta$: a power statement.
+
+\begin{remark}[$\K^{\alpha,\beta}$ is the power function, read as knowledge]
+\label{rem:power}
+For the alternative $q_1$ of a test of $\Theta_0$, Corollary~\ref{cor:reject} gives
+$\{\K_Xq_1\ge1-\alpha\}=\{\pv(X)\le\alpha\}$, so
+\[
+\Pr_\theta(\K_Xq_1\ge1-\alpha)=\beta_\alpha(\theta),\qquad
+\K^{\alpha,\beta}q_1(\theta)=\ind\{\beta_\alpha(\theta)\ge1-\beta\},
+\]
+where $\beta_\alpha$ is the power function of the level-$\alpha$ test. The alternative is
+known at $\theta$ exactly when the test is adequately powered there. The two indices are
+Neyman and Pearson's two error rates: $\alpha$ is the size, which by validity bounds the
+certifying probability of a false claim and so makes $\K^{\alpha,\beta}$ factive
+(Lemma~\ref{lem:fitchprem}(a)), and $\beta$ is the tolerated type~II error. In the
+one-observation Gaussian design with the one-sided contour, $\beta_\alpha(\mu)=1-\Phi(z_{1-\alpha}-\mu)$,
+and $\K^{\alpha,\beta}\{\mu>0\}(\mu)=1$ exactly when $\mu\ge z_{1-\alpha}+z_{1-\beta}$, which is
+the minimum detectable effect of sample-size planning ($2.487$ at $\alpha=0.05$,
+$\beta=0.2$; with $n$ observations, $2.487/\sqrt n$). For a general crisp $q$ the same
+probability is a generalised power: the probability that the $1-\alpha$ confidence set
+$\{\theta':\pi_X(\theta')>\alpha\}$ falls inside $q$. The two operators of this section thus
+separate the two moments of Neyman and Pearson's theory: $\K^{\alpha,\beta}$ is \emph{pre-data},
+a property of the design that can be computed before any observation, while $\K_x$ is
+\emph{post-data}, the support of the sample in hand, which Section~\ref{sec:severity} identifies
+with severity. This is the distinction \citet{MayoSpanos2006} draw between power and severity.
+\end{remark}
+
+\begin{lemma}[Fitch's premises hold]
+\label{lem:fitchprem}
+If $\pi$ is valid and $\alpha+\beta<1$ then (a) $\K^{\alpha,\beta}q\le q$ for every crisp
+$q$, and (b) $\K^{\alpha,\beta}(q\wedge r)\le\K^{\alpha,\beta}q\wedge\K^{\alpha,\beta}r$.
+\end{lemma}
+\begin{proof}
+(a) If $q(\theta)=0$, Theorem~\ref{thm:conf} gives $\Pr_\theta(\K_Xq\ge1-\alpha)\le\alpha
+<1-\beta$. (b) By (R1), $\{\K_X(q\wedge r)\ge1-\alpha\}=\{\K_Xq\ge1-\alpha\}\cap
+\{\K_Xr\ge1-\alpha\}$, and a set of probability $\ge1-\beta$ has both supersets of
+probability $\ge1-\beta$.
+\end{proof}
+
+So thresholding the confidence-factive operator in probability returns an \emph{exactly}
+factive one, and for exact contours the condition $\alpha+\beta<1$ is sharp for (a): it says
+that the required power $1-\beta$ exceeds the size $\alpha$.
+
+\begin{theorem}[Fitch at the level of the design]
+\label{thm:fitch}
+Let $\pi$ be valid and $\alpha+\beta<1$. Then for every crisp $q$,
+\[
+\K^{\alpha,\beta}\big(q\wedge\neg\K^{\alpha,\beta}q\big)\equiv0\quad\text{on }\Theta .
+\]
+\end{theorem}
+\begin{proof}
+Let $m=q\wedge\neg\K^{\alpha,\beta}q$ and suppose $\K^{\alpha,\beta}m(\theta)=1$. By
+Lemma~\ref{lem:fitchprem}(b), $\K^{\alpha,\beta}q(\theta)=1$ and
+$\K^{\alpha,\beta}(\neg\K^{\alpha,\beta}q)(\theta)=1$; by (a) applied to the latter,
+$\neg\K^{\alpha,\beta}q(\theta)=1$, a contradiction.
+\end{proof}
+
+This is the classical first half of Fitch's argument, verbatim, for an operator whose
+factivity was earned from confidence. Its content is that a design cannot know with
+confidence, of any truth, that it is a truth the design does not know with confidence. The
+second half follows for any possibility that keeps the design fixed.
+
+\begin{corollary}[Fitch's collapse within one design]
+\label{cor:fitchcollapse}
+Under the hypotheses of Theorem~\ref{thm:fitch}, let $\Diamond$ be any operator on crisp
+propositions on $\Theta$ with $\Diamond 0=0$; for instance $\Diamond r(\theta)=\sup_{\theta'\in
+N(\theta)}r(\theta')$ for an accessibility $N$ on $\Theta$ (``$r$ could be the case''). If every
+truth is knowable by the design,
+\[
+\text{(KP)}\qquad r\le\Diamond\,\K^{\alpha,\beta}r\quad\text{for every crisp }r,
+\]
+then every truth is known by it: $\K^{\alpha,\beta}q=q$ for every crisp $q$.
+\end{corollary}
+\begin{proof}
+Apply (KP) to $r=q\wedge\neg\K^{\alpha,\beta}q$. By Theorem~\ref{thm:fitch}, $\K^{\alpha,\beta}r\equiv0$,
+so $r\le\Diamond0=0$; hence $q\le\K^{\alpha,\beta}q$, and Lemma~\ref{lem:fitchprem}(a) gives
+equality.
+\end{proof}
+
+With $\Diamond$ the identity, (KP) and the conclusion coincide and the corollary is empty; it
+has content when $\Diamond$ ranges over situations, such as nearby parameter values, in which
+the \emph{same} design is used. The possibility may vary where the truth lies; it may not vary
+the design. Since in any continuous design some truths are not known, (KP) fails and the
+corollary has a witness. In the one-observation Gaussian design $D$ of
+Proposition~\ref{prop:cross}, with $q=\{\mu>0\}$, $\alpha=0.05$ and $\beta=0.2$, one has
+$\K^{\alpha,\beta}q(\mu)=1$ exactly when $\mu\ge z_{0.95}+z_{0.8}=2.487$. The Moorean
+proposition $q\wedge\neg\K^{\alpha,\beta}q=\{0<\mu<2.487\}$ is true at every $\mu$ in that
+interval and known nowhere: indeed $\K_x\{0<\mu<2.487\}=1-\sup_{\mu\ge2.487}\pi_x(\mu)=0$ on
+every sample, because a single observation never rules out large $\mu$. It is an unknowable
+truth for $D$, which is the region $p\wedge\neg\K p$ made exact. The collapse proper over the
+sampling distribution is Theorem~\ref{thm:fitchsample}; across designs the argument is
+blocked, as we show next.
+
+\begin{proposition}[A paradox of power]
+\label{prop:powerparadox}
+Let $\pi$ be valid, $\alpha+\beta<1$, $q$ crisp, and let
+\[
+U_q=\{\theta:\ q(\theta)=1\ \text{and}\ \Pr_\theta(\K_Xq\ge1-\alpha)<1-\beta\}
+\]
+be the region in which $q$ is true but the design is underpowered for it. Then at every
+$\theta\in\Theta$,
+\[
+\Pr_\theta\big(\K_X\ind_{U_q}\ge1-\alpha\big)<1-\beta :
+\]
+there is no parameter value at which the design is adequately powered to establish ``$q$
+is true and this design is underpowered for it''. If $U_q\neq\emptyset$, its members are
+truths that this design can never be adequately powered to detect, wherever the truth lies.
+\end{proposition}
+\begin{proof}
+$\ind_{U_q}=q\wedge\neg\K^{\alpha,\beta}q$ by Definition~\ref{def:knownconf}, and
+Theorem~\ref{thm:fitch} gives $\K^{\alpha,\beta}\ind_{U_q}\equiv0$, which is the claim.
+\end{proof}
+
+In the Gaussian design $U_{\{\mu>0\}}=\{0<\mu<2.487\}$ and the conclusion is stronger: the
+region is endorsed to degree $0$ on every sample, because one observation never rules out
+large $\mu$. The proposition is Fitch's theorem in the vocabulary of testing, and it states
+why a study cannot diagnose its own lack of power. Power is a pre-data quantity; once the
+data are in, the claim ``the effect is real but we were underpowered for it'' is a claim the
+same study can never be adequately powered to certify. This is the formal core of the
+critique of post hoc (``observed'') power, which \citet{HoenigHeisey2001} show to be a
+monotone function of the $p$-value and so to carry no further information; the proposition
+says more, that no procedure on the same design, and not only the observed-power
+computation, can certify the underpowered region. It also locates where the exaggeration of
+significant estimates studied by \citet{GelmanCarlin2014} comes from: rejections inside
+$U_q$ happen, with probability below $1-\beta$, but they can never be certified as being
+there. Corollary~\ref{cor:fitchcollapse} gives the collapse: a design for which every true
+effect were detectable with adequate power somewhere nearby would be adequately powered at
+every true effect, which no design with a continuous parameter and a power function rising
+from $\alpha$ is. Across designs the paradox dissolves, as the next subsection shows: a
+larger study can certify that a true effect lay in the smaller study's underpowered region,
+which is what an adequately powered replication does.
+
+\subsection{Across designs: the argument is blocked}
+
+Let $\mathcal D$ be a family of designs, each with a valid contour and its own
+$(\alpha_D,\beta_D)$, $\alpha_D+\beta_D<1$, and let
+$\Diamond_{\mathcal D}r=\sup_{D\in\mathcal D}\K_Dr$: ``$r$ is known with confidence under
+some admissible design''. The knowability principle over designs is
+$r\le\Diamond_{\mathcal D}r$ for every crisp $r$. Fitch's step would need
+$\Diamond_{\mathcal D}(q\wedge\neg\K_Dq)\equiv0$ for the actual design $D$. It fails:
+
+\begin{proposition}[Another design can know what this one cannot]
+\label{prop:cross}
+There are designs $D,D'$ and a crisp $q$ with $\K_{D'}\big(q\wedge\neg\K_Dq\big)(\theta)=1$
+at some $\theta$, so that $\Diamond_{\mathcal D}(q\wedge\neg\K_Dq)\not\equiv0$ for
+$\mathcal D\ni D,D'$ and the Fitch step is blocked. Moreover there is a family $\mathcal D$
+satisfying knowability, $r\le\Diamond_{\mathcal D}r$ for all crisp $r$, with $q\not\le\K_Dq$
+for some $D\in\mathcal D$.
+\end{proposition}
+\begin{proof}
+Gaussian mean, unit variance. $D$: one observation, the one-sided contour
+$\pi_x(\mu)=1-\Phi(x-\mu)$, $\alpha=0.05$, $\beta=0.2$, and $q=\{\mu>0\}$. Then
+$\K_Xq=\Phi(X)$ and $\K_Dq(\mu)=1$ iff $1-\Phi(1.645-\mu)\ge0.8$ iff $\mu\ge c:=z_{0.95}+z_{0.80}
+=2.487$. So $m=q\wedge\neg\K_Dq=\ind_{(0,c)}$. $D'$: $n'=25$ observations and the two-sided
+contour $\pi'_x(\mu)=2\min\{\Phi(5(\bar x-\mu)),1-\Phi(5(\bar x-\mu))\}$, valid and
+normalised, same $(\alpha,\beta)$. $\K'_Xm\ge0.95$ iff the open $95\%$ interval
+$\bar X\pm0.392$ lies in $(0,c)$. At $\mu=c/2=1.243$ this fails only if
+$|\bar X-\mu|>0.851$, more than four standard errors, so
+$\Pr_\mu(\K'_Xm\ge0.95)>0.999\ge0.8$ and $\K_{D'}m(\mu)=1$.
+For the second claim let $\Theta=\{0,1\}$; $D$ the uninformative design $\pi\equiv1$, for which
+$\K_Dq=1$ only when $q=\Theta$; and $D'$ the design that observes $X=\theta$, with
+$\pi'_x=\ind_{\{x\}}$, for which $\K_{D'}q=q$. Knowability over $\{D,D'\}$ holds, while
+$q=\{1\}\not\le\K_Dq=0$ and $\K_{D'}(q\wedge\neg\K_Dq)=q\ne0$.
+\end{proof}
+
+The proof of Theorem~\ref{thm:fitch} does not go through with $D'$ outside and $D$ inside
+because factivity of $\K_{D'}$ delivers $\neg\K_Dq$, not $\neg\K_{D'}q$, and there is no
+contradiction in $D'$ knowing both $q$ and that $D$ does not know it. This is the
+situation-indexed resolution of the paradox \citep{Edgington1985}, in its dynamic reading
+\citep{vanBenthem2004}---one can come to know what one did not know, only not the conjunction
+while it is the same knower knowing it---and here it is a computation, not an
+interpretation: more data know what less data could not.
+
+\paragraph{Summary.} The three layers give three statements. On one sample, the Moorean
+conjunction is endorsed at most to one half, for any data and any normalised contour
+(Proposition~\ref{prop:selfcert}). Over the sampling distribution, the mere possibility of
+endorsing every truth is equivalent to its certainty and to outright identification of the
+parameter (Theorem~\ref{thm:fitchsample}); in any design with a continuous contour this
+fails, and the truths that cannot even possibly be endorsed include point truths, the
+Moorean proposition of every claim whose power is below one, and the error event of the
+design's own confidence set (Proposition~\ref{prop:kpfails}). At the level of the design, a
+truth the design does not know with confidence is one whose being so the design does not
+know either (Theorem~\ref{thm:fitch}, under $\alpha+\beta<1$). Across designs the Fitch step
+is blocked (Proposition~\ref{prop:cross}). In the statistical setting Fitch's argument is
+therefore not a paradox but a theorem about the limits of a design.
+
+%=====================================================================
+\section{Limits of risk knowledge (II): knowing with a risk measure}
+\label{sec:riskmeasure}
+
+The operator $\K^{\alpha,\beta}$ of Definition~\ref{def:knownconf} counts a claim as known at
+$\theta$ when the certificate the design would deliver, $\K_Xq$, is at least $1-\alpha$ with
+probability at least $1-\beta$. Read as a statement about the random certificate, this is a
+quantile constraint, a Value-at-Risk. Risk management has argued for three decades over which
+functional of a random outcome to constrain, and has moved from quantiles to tail averages
+\citep{Artzner1999,AcerbiTasche2002,FollmerSchied2016}. This section asks the same question of
+knowledge: which functional of the random certificate should count as knowing, and does the
+paradox of power survive the change?
+
+\subsection{Certificates as random variables}
+
+Write $Y_\theta(q)$ for the random certificate $\K_Xq=1-\sup_{\theta'\notin q}\pi_X(\theta')$ when
+$X\sim P_\theta$, and $\law_\theta(q)$ for its law on $[0,1]$, with distribution function
+$F_{\theta,q}(t)=P_\theta\big(\sup_{\theta'\notin q}\pi_X(\theta')\ge1-t\big)$ and quantile function
+$F^{-1}_{\theta,q}(u)=\inf\{t:F_{\theta,q}(t)\ge u\}$.
+
+\begin{lemma}[A false claim's certificate is sub-uniform]
+\label{lem:subunif}
+If $\pi$ is valid and $q(\theta)=0$, then $Y_\theta(q)\le_{\mathrm{st}}\Unif$, with $\Unif$
+uniform on $[0,1]$: $P_\theta(Y_\theta(q)\ge t)\le1-t$ for all $t$. If $\pi$ is exact and
+$q=\Theta\setminus\{\theta\}$, then $Y_\theta(q)\sim\Unif$.
+\end{lemma}
+\begin{proof}
+Since $\theta\notin q$, $\K_Xq\le1-\pi_X(\theta)$, so
+$P_\theta(\K_Xq\ge t)\le P_\theta(\pi_X(\theta)\le1-t)\le1-t$. For $q=\Theta\setminus\{\theta\}$ the
+inequality is an equality, and exactness makes $1-\pi_X(\theta)$ uniform.
+\end{proof}
+
+\subsection{Risk-measure knowledge}
+
+A \emph{risk functional} is a map $\rho$ from laws on $[0,1]$ to $[0,1]$, written on random
+variables ($\rho(Y)=\rho(\law(Y))$, so law invariant), that is monotone in first-order stochastic
+dominance. Because a certificate is good when high, the relevant functionals are those of the
+lower tail; no coherence or convexity is assumed.
+
+\begin{definition}[Risk-measure knowledge]
+\label{def:krho}
+For a risk functional $\rho$ and $\alpha\in(0,1)$, the \emph{$\rho$-knowledge operator} sends a
+crisp claim $q$ to the indicator of a set of parameter values,
+\[
+\K^{\rho}q=\ind_{A^\rho_q},\qquad A^\rho_q=\big\{\theta\in\Theta:\ \rho\big(\law_\theta(q)\big)\ge1-\alpha\big\}.
+\]
+\end{definition}
+
+With $C_\alpha(x)=\{\theta':\pi_x(\theta')>\alpha\}$ the $1-\alpha$ confidence set, so that
+$\K_xq\ge1-\alpha$ if and only if $C_\alpha(x)\subseteq q$, the sets for three functionals are
+\begin{align*}
+\rho=\VaR_\beta\ \text{(lower $\beta$-quantile)}:&\quad A_q=\big\{\theta:\ P_\theta\big(C_\alpha(X)\subseteq q\big)\ge1-\beta\big\},\\
+\rho=\TVaR_\beta\ \text{(mean of the worst $\beta$)}:&\quad A_q=\Big\{\theta:\ \tfrac1\beta\textstyle\int_0^\beta F^{-1}_{\theta,q}(u)\,du\ge1-\alpha\Big\},\\
+\rho=\text{mean}:&\quad A_q=\Big\{\theta:\ E_\theta\Big[1-\sup_{\theta'\notin q}\pi_X(\theta')\Big]\ge1-\alpha\Big\}.
+\end{align*}
+The first is $\K^{\alpha,\beta}$: for the alternative of a test it is the set where power is at
+least $1-\beta$ (Remark~\ref{rem:power}). \emph{Power is a Value-at-Risk of the certificate.} The
+second asks that the certificate stay high on average even over the worst fraction $\beta$ of
+samples; the third, on average over all samples.
+
+\begin{proposition}[When risk-measure knowledge is factive]
+\label{prop:rhofactive}
+Let $\pi$ be valid. (i) If $\rho(\Unif)<1-\alpha$, then $\K^\rho q\le\ind_q$ for every crisp $q$.
+(ii) If $\pi$ is exact, $|\Theta|\ge2$ and $\rho(\Unif)\ge1-\alpha$, then $\K^\rho$ is not
+factive.
+\end{proposition}
+\begin{proof}
+(i) If $q(\theta)=0$, Lemma~\ref{lem:subunif} and monotonicity give
+$\rho(Y_\theta(q))\le\rho(\Unif)<1-\alpha$. (ii) For $q=\Theta\setminus\{\theta\}$, false at $\theta$,
+$Y_\theta(q)\sim\Unif$, so $\K^\rho q(\theta)=1$.
+\end{proof}
+
+The number $\rho(\Unif)$ is the value the functional gives to pure noise, which is what a valid
+design delivers at the truth of a point null: a functional yields knowledge exactly when noise
+cannot reach the bar. Since $\K_X(q\wedge r)=\min\{\K_Xq,\K_Xr\}\le\K_Xq$ pointwise, every risk
+functional also gives $\K^\rho(q\wedge r)\le\K^\rho q\wedge\K^\rho r$; the two premises of Fitch's
+argument therefore hold, and so does its conclusion.
+
+\begin{theorem}[Fitch and the paradox of power for every cautious risk measure]
+\label{thm:rhofitch}
+Let $\pi$ be valid and $\rho(\Unif)<1-\alpha$. Then $\K^\rho(q\wedge\neg\K^\rho q)\equiv0$ for every
+crisp $q$. Equivalently, with $U^\rho_q=\{\theta:q(\theta)=1,\ \theta\notin A^\rho_q\}$ the region in
+which $q$ is true but the design is $\rho$-underpowered for it, the design is at no parameter
+value $\rho$-adequate to certify that the truth lies in $U^\rho_q$.
+\end{theorem}
+\begin{proof}
+As for Theorem~\ref{thm:fitch}: if $\K^\rho(q\wedge\neg\K^\rho q)(\theta)=1$, distribution gives
+$\K^\rho q(\theta)=1$ and $\K^\rho(\neg\K^\rho q)(\theta)=1$, and factivity
+(Proposition~\ref{prop:rhofactive}) applied to the crisp claim $\neg\K^\rho q$ gives
+$\K^\rho q(\theta)=0$. The second form is the first with $\ind_{U^\rho_q}=q\wedge\neg\K^\rho q$.
+\end{proof}
+
+\begin{proposition}[More cautious, larger blind spot]
+\label{prop:rhoorder}
+If $\rho_1\le\rho_2$, then $A^{\rho_1}_q\subseteq A^{\rho_2}_q$ and $U^{\rho_1}_q\supseteq U^{\rho_2}_q$.
+In particular $\TVaR_\beta\le\VaR_\beta$ gives a TVaR-knowledge contained in power-knowledge,
+with a larger underpowered region.
+\end{proposition}
+\begin{proof}
+Immediate from Definition~\ref{def:krho}.
+\end{proof}
+
+Table~\ref{tab:catalogue} orders the familiar functionals. Pessimistic functionals, which average
+over the samples on which the certificate comes out low, are factive for every reasonable
+$\alpha$; optimistic ones cease to be factive once they look far enough into the lucky samples,
+and the essential supremum, ``the design \emph{can} certify $q$'', is the possibility operator,
+not knowledge.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{llll}
+\toprule
+Functional of the certificate & $\rho(\Unif)$ & Factive iff (exact contour) & Gaussian: $\{\mu>0\}$ known for\\
+\midrule
+essential infimum & $0$ & always & nowhere (vacuous)\\
+$\TVaR_{0.2}$ (worst 20\%) & $0.1$ & $\beta<2(1-\alpha)$ & $\mu\ge3.244$\\
+$\VaR_{0.2}$ (power $\ge0.8$) & $0.2$ & $\alpha+\beta<1$ & $\mu\ge2.486$\\
+mean & $0.5$ & $\alpha<1/2$ & $\mu\ge2.326$\\
+upper $\TVaR_{0.2}$ (best 20\%) & $0.9$ & $\beta>2\alpha$ & $\mu\ge0.385$\\
+upper $\TVaR_{0.05}$ (best 5\%) & $0.975$ & $\beta>2\alpha$: fails & certifies the false claim at $\mu=0$\\
+essential supremum & $1$ & never & possibility, not knowledge\\
+\bottomrule
+\end{tabular}
+\caption{Functionals of the certificate, from most to least cautious, at $\alpha=0.05$. Last
+column: one observation $X\sim N(\mu,1)$, exact one-sided contour, claim $\{\mu>0\}$, whose
+certificate is $\Phi(X)$; with $n$ observations divide by $\sqrt n$.}
+\label{tab:catalogue}
+\end{table}
+
+\subsection{What a validation can catch}
+
+The set $A^\rho_q$ is, in practice, the set of truths a validation is able to establish, and its
+complement within $q$ is the validation's blind spot. Theorem~\ref{thm:rhofitch} says the blind
+spot cannot be certified from the same data; Proposition~\ref{prop:rhoorder} says that a more
+cautious notion of knowing enlarges it. Two applications make this concrete.
+
+\emph{Backtesting a 99\% Value-at-Risk.} Over $n$ days with $x$ breaches, the exact one-sided
+binomial test of ``breach rate $\le1\%$'' has $p$-value $P(\mathrm{Bin}(n,0.01)\ge x)$, and the
+certificate of miscalibration is one minus it. The test is valid; the chi-square approximation of
+\citet{Kupiec1995} is not at short horizons, rejecting a correct model with probability $0.095$ at
+a nominal $0.05$ when $n=250$. Table~\ref{tab:bt} gives the true breach rate from which a
+miscalibrated model is known.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lcccc}
+\toprule
+Backtest length & size at 1\% & $\VaR_{0.2}$-known from & $\TVaR_{0.2}$-known from & mean-known from\\
+\midrule
+250 days & 0.041 & 3.15\% & 4.37\% & 3.25\%\\
+1{,}259 days (5 years) & 0.032 & 1.87\% & 2.17\% & 1.80\%\\
+5{,}034 days (20 years) & 0.046 & 1.38\% & 1.52\% & 1.36\%\\
+\bottomrule
+\end{tabular}
+\caption{Exact binomial backtest of a 99\% VaR, $\alpha=0.05$, $\beta=0.2$. A model whose true
+breach rate is below the threshold is miscalibrated but in the backtest's blind spot.}
+\label{tab:bt}
+\end{table}
+
+\emph{Validating a parametric trigger.} A trigger priced at a one-in-$k$-year frequency $p_0$ is
+checked against $n$ years of record with the exact test of ``frequency $\le p_0$''.
+Table~\ref{tab:trigger} gives the true frequency from which the trigger is known to be
+underpriced. Forty-three years of record, as in a typical reanalysis series, catch a one-in-ten
+trigger only if it is in truth nearer one-in-four, and a one-in-a-hundred trigger only if it is
+in truth more frequent than one-in-ten.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lccc}
+\toprule
+Record and priced frequency & size & $\VaR_{0.2}$-known from & $\TVaR_{0.2}$-known from\\
+\midrule
+43 years, 1-in-10 & 0.024 & 25.4\% (1-in-3.9) & 30.4\% (1-in-3.3)\\
+20 years, 1-in-10 & 0.043 & 31.3\% (1-in-3.2) & 42.5\% (1-in-2.4)\\
+43 years, 1-in-20 & 0.019 & 17.8\% (1-in-5.6) & 22.3\% (1-in-4.5)\\
+43 years, 1-in-100 & 0.009 & 9.7\% (1-in-10.3) & 13.6\% (1-in-7.3)\\
+\bottomrule
+\end{tabular}
+\caption{Exact binomial check of a parametric trigger, $\alpha=0.05$, $\beta=0.2$.}
+\label{tab:trigger}
+\end{table}
+
+Three practical readings follow. A validation report can state what the data are able to
+establish, not only what they found. Passing a check rules out the set $A^\rho_q$ at error rate
+$\beta$ and nothing else: a one-year backtest that passes says that the breach rate is probably
+not above $3.15\%$, not that the model is calibrated. And the choice of $\rho$ is a governance
+choice about tolerated bad luck: power asks that the check usually work, TVaR that it not
+collapse in its worst runs, which suits approvals in which a lucky pass is costly. In every case
+the blind spot is closed only by another design, a longer record, pooled regions or a physical
+model, which is the escape of Proposition~\ref{prop:cross}.
+
+%=====================================================================
+\section{S\&P~500 tail risk through three layers}
+\label{sec:worked}
+
+We rework the companion paper's example in graded form. All numbers come from the code
+in the reproducibility appendix; the fitted models and backtests are those of
+\citet{Assa2026RiskSig}.
+
+\subsection{Setup}
+
+\emph{Subsections~\ref{sec:worked}.1--\ref{sec:ensembles} report layers 1 and 2 as they stood when the analysis was put before the AI panel of Subsection~\ref{sec:sppanel}. The panel's corrections are listed there and are not applied here, so that the review can be read against its subject.}
+
+Daily S\&P~500 log-losses in percent, $\ell_t=-100(\log P_t-\log P_{t-1})$, on a short window
+$D_1$ (five years to 21 December 2018, $1{,}259$ days) and a long window $D_2$ (twenty years,
+$5{,}034$ days, spanning 2008). Four tail families---Normal, Student-$t$, extreme-value
+(generalised-Pareto peaks over the empirical $90\%$ quantile, \citealp{McNeilFrey2000EVT}) and
+generalised hyperbolic---are fitted on each window, giving eight worlds $w_1,\dots,w_8$.
+The EVT likelihood is a spliced density: a Gaussian-kernel estimate of the body below the
+threshold carrying mass $0.9$ and the generalised-Pareto tail carrying mass $0.1$, with only
+the two tail parameters counted in the AIC. Its AIC is therefore only roughly comparable with
+the fully parametric families; this affects the Akaike weights of
+Section~\ref{sec:ensembles} and nothing else, because EVT is outside the nesting order. The
+proposition is $p=$ ``$\ES_{0.99}$ of the daily loss exceeds $c=4.0\%$.'' Each world's $99\%$
+VaR is backtested in-window by the Kupiec proportion-of-failures test \citep{Kupiec1995} and
+the Christoffersen conditional-coverage test \citep{Christoffersen1998}.
+Table~\ref{tab:worlds} collects the inputs.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{llcrrrcc}
+\toprule
+World & Family (window) & $\ES_{0.99}$ & AIC & exc/$n$ & Kupiec $\pv$ & CC $\pv$ & $p$ \\
+\midrule
+$w_1$ & Normal ($D_1$)      & 2.16 & 3{,}073.6 & 34/1259 & $<0.001$ & $<0.001$ & 0 \\
+$w_2$ & Student-$t$ ($D_1$) & 4.06 & 2{,}867.7 & 13/1259 & 0.908 & 0.299 & 1 \\
+$w_3$ & EVT ($D_1$)         & 3.18 & 2{,}833.1 & 10/1259 & 0.447 & 0.137 & 0 \\
+$w_4$ & GH ($D_1$)          & 3.05 & 2{,}832.6 & 14/1259 & 0.695 & 0.318 & 0 \\
+$w_5$ & Normal ($D_2$)      & 3.19 & 16{,}135.9 & 93/5034 & $<0.001$ & $<0.001$ & 0 \\
+$w_6$ & Student-$t$ ($D_2$) & 5.69 & 14{,}886.8 & 46/5034 & 0.533 & 0.026 & 1 \\
+$w_7$ & EVT ($D_2$)         & 4.79 & 14{,}864.9 & 47/5034 & 0.632 & 0.031 & 1 \\
+$w_8$ & GH ($D_2$)          & 4.72 & 14{,}831.9 & 39/5034 & 0.094 & 0.003 & 1 \\
+\bottomrule
+\end{tabular}
+\caption{The eight worlds: fitted $99\%$ expected shortfall (\% daily loss), AIC (comparable
+within a window), in-window exceedances of the fitted $99\%$ VaR, Kupiec and Christoffersen
+$p$-values, and the breach indicator at $c=4.0\%$. Reproduced from the companion analysis.}
+\label{tab:worlds}
+\end{table}
+
+\subsection{The statistical coordinate as a contour}
+
+For world $w$ with $x$ exceedances in $n$ days, the Kupiec statistic as a function of the
+hypothesised exceedance probability $\pi_0$ is the binomial likelihood-ratio statistic, and
+its $\chi^2_1$ $p$-value $\pi_w(\pi_0)$ is a (asymptotically valid, normalised) contour on
+$\Theta=(0,1)$. Figure~\ref{fig:contours} draws it for the four long-window worlds. The
+Kupiec $p$-value of Table~\ref{tab:worlds} is the height of the contour at the null
+$\pi_0=0.01$---the possibility that correct coverage is tenable (Theorem~\ref{thm:pval}(i))---and
+$s=1-\pv$ is the endorsement that the coverage is wrong. The contour also answers questions
+the single $p$-value does not: for the Normal, $\Diam_x(\text{rate}>1.5\%)=1$ and
+$\K_x(\text{rate}\le1.5\%)=0$ (its contour peaks at $1.85\%$); for the three heavy-tailed fits,
+$\K_x(\text{rate}\le1.5\%)=1.000$ to three decimals. Confidence-factivity
+(Theorem~\ref{thm:conf}) holds for these contours exactly to the extent that the $\chi^2$
+approximation to the Kupiec statistic is valid; we have not checked that by simulation.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\linewidth]{fig_contours.pdf}
+\caption{Kupiec $p$-value functions of the exceedance rate for the four long-window models,
+read as possibility contours $\pi_x(\pi_0)$. The $p$-value of the backtest is the height at
+the dotted null; the Normal contour sits entirely to the right of it.}
+\label{fig:contours}
+\end{figure}
+
+\subsection{The graded evidence relation}
+
+The structural admissibility $a(w,v)$ follows the companion paper: a nesting generalisation
+within a window (Normal $\prec$ Student-$t\prec$ GH; EVT outside the order) challenges with
+strength
+\[
+a(w,v)=\min\big\{1,\exp[-(\mathrm{AIC}_v-\mathrm{AIC}_w)^+/2]\big\},
+\]
+an Akaike-type relative evidence; the same family on the other
+window challenges with strength $1$, everything else with strength $0$. Here every nesting
+generalisation fits better than what it nests, so $a$ is $\{0,1\}$-valued and its cut at
+$e^{-5}$ reproduces the companion's evidence sets exactly. The tenability $\tau(v)$ is the
+Kupiec $p$-value of $v$. Table~\ref{tab:gamma} gives $\gamma=a\cdot\tau$ off the diagonal.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.05}
+\small
+\begin{tabular}{l|cccccccc}
+\toprule
+$\gamma(w,v)$ & $w_1$ & $w_2$ & $w_3$ & $w_4$ & $w_5$ & $w_6$ & $w_7$ & $w_8$ \\
+\midrule
+$w_1$ & 1 & 0.908 & 0 & 0.695 & 0.000 & 0 & 0 & 0 \\
+$w_2$ & 0 & 1 & 0 & 0.695 & 0 & 0.533 & 0 & 0 \\
+$w_3$ & 0 & 0 & 1 & 0 & 0 & 0 & 0.632 & 0 \\
+$w_4$ & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0.094 \\
+$w_5$ & 0.000 & 0 & 0 & 0 & 1 & 0.533 & 0 & 0.094 \\
+$w_6$ & 0 & 0.908 & 0 & 0 & 0 & 1 & 0 & 0.094 \\
+$w_7$ & 0 & 0 & 0.447 & 0 & 0 & 0 & 1 & 0 \\
+$w_8$ & 0 & 0 & 0 & 0.695 & 0 & 0 & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\caption{The graded evidence relation. Rows are the world reasoned from, columns the
+challenger. The two Normal worlds challenge each other with strength $0.000$ because each is
+rejected by its own backtest ($\tau<10^{-6}$); the long-window GH is a weak challenger
+($\tau=0.094$) everywhere it appears.}
+\label{tab:gamma}
+\end{table}
+
+\subsection{Both verdicts, graded}
+
+Table~\ref{tab:verdict} applies Proposition~\ref{prop:riskform}; Figure~\ref{fig:plane}
+places each world in the two-coordinate plane with the Christoffersen coordinate on the
+horizontal axis.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{llccclcc}
+\toprule
+World & Family (window) & $p$ & $\K p$ & $r_p$ & blocker ($\gamma$) & $s_{\mathrm{K}}$ & $s_{\mathrm{CC}}$ \\
+\midrule
+$w_1$ & Normal ($D_1$)      & 0 & 0     & 1     & itself          & 1.000 & 1.000 \\
+$w_2$ & Student-$t$ ($D_1$) & 1 & 0.305 & 0.695 & $w_4$ (0.695)   & 0.092 & 0.701 \\
+$w_3$ & EVT ($D_1$)         & 0 & 0     & 1     & itself          & 0.553 & 0.863 \\
+$w_4$ & GH ($D_1$)          & 0 & 0     & 1     & itself          & 0.305 & 0.682 \\
+$w_5$ & Normal ($D_2$)      & 0 & 0     & 1     & itself          & 1.000 & 1.000 \\
+$w_6$ & Student-$t$ ($D_2$) & 1 & \textbf{1.000} & 0     & ---             & 0.467 & 0.974 \\
+$w_7$ & EVT ($D_2$)         & 1 & 0.553 & 0.447 & $w_3$ (0.447)   & 0.368 & 0.969 \\
+$w_8$ & GH ($D_2$)          & 1 & 0.305 & 0.695 & $w_4$ (0.695)   & 0.906 & 0.997 \\
+\bottomrule
+\end{tabular}
+\caption{Graded verdicts at $c=4.0\%$ under \Luk{}. $\K p$ is the risk coordinate $\rho$,
+$r_p$ the risk $p$-value, the blocker the strongest denying challenger with its strength, and
+$s_{\mathrm K},s_{\mathrm{CC}}$ the statistical coordinates $1-\pv$ from the two backtests.
+Graded pivotality: $\varpi_p(w_4)=1.39$, $\varpi_p(w_3)=0.45$, all others $0$.}
+\label{tab:verdict}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\linewidth]{fig_plane.pdf}
+\caption{The two-coordinate plane. Horizontal: $s_{\mathrm{CC}}=1-\pv$ of the Christoffersen
+backtest (endorsement of model misfit). Vertical: $\rho=\K p(w)$ (endorsement of the breach).
+Filled markers are long-window worlds, open markers short-window. Grey lines at
+$1-\alpha=0.95$ and $\kappa=0.5$.}
+\label{fig:plane}
+\end{figure}
+
+\paragraph{The Normal ($w_1,w_5$).} Both are rejected decisively ($s=1.000$ on either test),
+and both report no breach ($p=0$, so $\rho=0$ by factivity). The statistics say the model is
+wrong; the model says there is no risk here. In the graded relation the two Normals have
+lost their standing as challengers of anything: $\gamma(w_1,w_5)=\gamma(w_5,w_1)=0.000$. This
+is the cleanest form of the companion paper's point that a single-model point estimate is not
+a risk verdict, and the graded relation records it as a number rather than a remark.
+
+\paragraph{Breaching but not certified, now with a degree ($w_7,w_8,w_2$).} The crisp
+analysis gave all three breaching worlds other than $w_6$ the verdict $\K p=0$; $w_7$ and
+$w_8$ are flagged by the Christoffersen test ($s_{\mathrm{CC}}>0.95$) and so sit in the
+fragile-significant cell, while $w_2$ is quiet on both tests and sits in the excluded cell
+with a breach that is neither detectable nor certified. The graded analysis separates the
+three. The long-window EVT breach $w_7$ is denied only by its short-window
+self $w_3$, whose own coverage is tenable to degree $0.447$; so $\rho(w_7)=0.553$: the breach
+is half endorsed, and the number says exactly how credible the blocker is. The long-window
+GH $w_8$ and the short-window Student-$t$ $w_2$ are both blocked by the short-window GH $w_4$
+($\tau=0.695$), so $\rho=0.305$. At $\kappa=0.5$ the EVT breach is risk-significant and the
+other two are not; at $\kappa=1$ none is. The graded pivotality confirms $w_4$ as the audit
+target: it overturns the two breaching worlds $w_2$ and $w_8$ at strength $0.695$ each
+($\varpi_p(w_4)=1.39$), and concurs with $w_1$, which reports no breach in the first place;
+$w_3$ is second ($0.45$, overturning $w_7$); no other world overturns a breach.
+
+\paragraph{Two cautions on tenability.} First, the models are backtested on the window
+they were fitted to. In-sample exceedance counts are optimistic, the $\chi^2$ reference
+laws of the Kupiec and Christoffersen statistics do not account for parameter estimation,
+and the optimism grows with the number of parameters: the five-parameter GH fit $w_4$,
+which is the principal blocker, is the world most flattered by it. An out-of-sample (rolling
+or hold-out) backtest is the appropriate tenability for a production standard and would
+most plausibly lower $\tau(w_4)$ and raise the endorsements it blocks. Second, the vertical
+coordinate weights challengers by the Kupiec $p$-value while the horizontal axis of
+Figure~\ref{fig:plane} uses the Christoffersen coordinate. With $\tau$ taken from the
+Christoffersen $p$-value instead, the blockers are less tenable ($\tau(w_3)=0.137$,
+$\tau(w_4)=0.318$) and the endorsements rise to $\rho(w_7)=0.863$ and
+$\rho(w_2)=\rho(w_8)=0.682$, so that all four breaching worlds are risk-significant at
+$\kappa=0.5$; $w_6$ stays at $1$ and the audit order ($w_4$, then $w_3$) is unchanged. The
+verdicts at intermediate stringencies are thus sensitive to the pre-committed tenability
+test, which is the reason it must be pre-committed (step P2).
+
+\paragraph{Certified ($w_6$).} The long-window Student-$t$ breach is endorsed with
+$\rho=1$: its challengers $w_2$ and $w_8$ both breach, so nothing denies it. Its Kupiec
+coordinate is quiet ($s_{\mathrm K}=0.467$) while its Christoffersen coordinate is loud
+($s_{\mathrm{CC}}=0.974$, clustered exceedances in 2008). On the unconditional test it is the
+robust-but-quiet cell of the companion paper; on the conditional test it is certified with
+misfit. The two statistical coordinates disagree about the same world, which is itself an
+instance of the evidence job: two different contours, two different degrees. The joint
+endorsement of ``breach and misfit'' is $\min\{0.974,1\}=0.974$ (Proposition~\ref{prop:joint}).
+
+\paragraph{Significance curves.} Figure~\ref{fig:curves} plots $\K p_c(w)$ against the capital
+line $c$. The supremum of the lines certified at $\kappa=1$ is $4.06\%$ for $w_6$ (every
+$c<\ES_{0.99}(w_2)=4.060$; limited by the short-window Student-$t$, which breaches $4.0$ by
+a hair) and $3.18\%$ for $w_7$; at
+$\kappa=0.5$ the EVT world certifies up to $4.78\%$. These curves are the risk analogue of a
+confidence curve: the set of lines a world can stand behind, at each stringency.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\linewidth]{fig_curves.pdf}
+\caption{Risk significance curves $c\mapsto\K p_c(w)$ for the eight worlds. Solid: long
+window; dashed: short window. The dotted line is $c=4.0\%$.}
+\label{fig:curves}
+\end{figure}
+
+\subsection{Ensembles and quota rules on the same inventory}
+\label{sec:ensembles}
+
+Within each window, the Akaike weights are concentrated on one or two families (on $D_1$:
+EVT $0.44$, GH $0.56$, from an AIC gap of $0.49$; on $D_2$: GH $1.00$ to four decimals), so the thresholded average
+``$P(\text{breach})\ge t$'' satisfies the condition of Proposition~\ref{prop:thresh} for every
+$t$ on $D_2$ and for every $t>0.439$ on $D_1$ (whereas for $t\le0.439$, $H_t=\emptyset$ and the
+condition fails), and is then an
+endorsement over $H_t$. On $D_1$ it rejects the breach, on $D_2$ it accepts. The
+equal-weight ensemble of the four families, with the ``majority'' or ``three of four'' quota,
+accepts on $D_2$ (three of four breach) and rejects on $D_1$ (one of four), but neither quota
+is an endorsement over any challenger set: $P(H_t)=0<t$. Only unanimity is, and unanimity
+rejects on both windows because the Normal never breaches. The inventory thus contains a rule
+that is a decision and not an endorsement, and the paper's claim is only that it should be
+reported as the former.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\linewidth]{fig_exceedances.pdf}
+\caption{Realised losses (grey) against the fitted $99\%$ VaR for the Normal (top) and
+Student-$t$ (bottom) long-window fits, with exceedances marked. The Normal is pierced $93$
+times against $50$ expected and the exceedances cluster in 2008.}
+\label{fig:exc}
+\end{figure}
+
+
+\subsection{Layer 3: an AI panel on the same analysis}
+\label{sec:sppanel}
+
+The analysis of the preceding subsections was computed and written with a machine
+author. We put it, as it stands, before a panel of five machine reviewers: \emph{data},
+\emph{inference} (fits, expected shortfall, AIC), \emph{backtest} (the Kupiec and
+Christoffersen tests and their validity), \emph{replication} (an independent
+re-implementation) and \emph{claims} (the statements of the preceding subsections against
+the stored outputs). Each reviewer was read-only on the subject and worked in its own
+workspace; none saw another's findings. Before any reviewer ran, three things were written
+down: the targets (the eight models and fourteen statements $C_1,\dots,C_{14}$ of
+the preceding subsections); the scale of strengths ($1$ for a blocker, a target whose verdict
+is wrong or flips under an equally defensible execution choice; $0.6$ major; $0.3$ minor;
+$0$ a note); and the stringency $\kappa=0.5$. A finding was accepted if the conductor could
+re-run its evidence or a second reviewer found it independently. Two things qualify the
+exercise. The reviewers are instances of the same language model as the author, so their
+independence is of context and not of training. And the dispositions are the conductor's,
+for the human author to confirm.
+
+\paragraph{What the panel found.} The panel returned $61$ findings: $5$ blockers, $21$
+major, $25$ minor and $10$ notes. The replication reviewer reproduced $431$ of $436$ stored
+quantities ($76$ of $80$ in the inventory, the misses being Monte Carlo error in the GH
+expected shortfall; $355$ of $356$ in the graded layer). The claims reviewer enumerated
+$84$ checkable claims in those subsections and found $75$ correct as written. Three
+findings carry a verdict, and the conductor re-ran each.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+\item \emph{The short-window Student-$t$ breach is a knife-edge.} $\ES_{0.99}(w_2)=4.06$
+against the line $4.0$. It is $3.98$ if the window ends a week earlier (the end date is
+the last row of the data file), and between $3.97$ and $3.99$ if any one of the six largest
+losses is removed; in a bootstrap about half of the resamples fall below the line. Because
+$w_2$ is an admissible challenger of $w_6$ with tenability $0.908$, the certificate
+$\rho(w_6)=1$ falls to $0.092$ if $w_2$ does not breach. Found independently by the data
+and the inference reviewers.
+\item \emph{The tenability of the principal blocker of $w_7$ turns on one exceedance.} The
+short-window EVT fit $w_3$ has $10$ exceedances at the $90\%$ threshold and $11$ at $85\%$,
+which moves $\tau(w_3)$ from $0.447$ to $0.645$ and $\rho(w_7)$ from $0.553$ to $0.355$.
+Out-of-sample backtests put $\rho(w_7)$ between $0.09$ and $0.55$; a simulation-calibrated
+$p$-value puts it at $0.77$. Found by the inference, backtest and data reviewers.
+\item \emph{The Akaike weights are an artefact.} The spliced EVT function behind its AIC
+integrates to $0.989$ on $D_1$ and $0.992$ on $D_2$, not to one. Renormalised, the weights
+are EVT $1.00$ on both windows, against the reported $0.44/0.56$ on $D_1$ and GH $1.00$ on
+$D_2$. The accept/reject outputs of the threshold rule are unchanged. Found by the
+inference and the replication reviewers.
+\end{enumerate}
+The backtest reviewer also overturned a caution stated above: by simulation,
+the in-window Kupiec test is strongly conservative for the EVT fits (it rejects $0.4\%$ of
+the time at a nominal $10\%$) and only mildly so for the generalised hyperbolic, so it is
+the EVT blocker, not the GH one, whose tenability is most affected by in-window testing.
+The same simulation supports the calibration that layer 1 needs here: the in-window
+rejection rates are at or below nominal for all eight models. Three statements came through
+with no finding: the rejection of both Normal fits, the verdicts of the quota rules, and
+the count of $93$ exceedances against $50$ expected.
+
+\paragraph{Three coordinates.} Standing is $\sigma(x)=1-\max\delta$ over accepted findings.
+For the models it is $\sigma(w_2)=0$, $\sigma(w_3)=0.4$, $\sigma=0.7$ for $w_4,w_6,w_7,w_8$
+and $1$ for the two Normals; for the statements behind the certificates,
+$\sigma(C_3)=\sigma(C_4)=0$ and $\sigma(C_5)=0.4$. Table~\ref{tab:sppanel} gives the
+coordinates of the four breach conclusions.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{llccccc}
+\toprule
+World & Statement reviewed & $s_{\mathrm K}$ & $s_{\mathrm{CC}}$ & $\rho$ & $\eta$ & $\min\{\rho,\eta\}$\\
+\midrule
+$w_6$ Student-$t$ ($D_2$) & $C_3$: certified, $\rho=1$ & 0.467 & 0.974 & 1.000 & 0.00 & 0.000\\
+$w_7$ EVT ($D_2$) & $C_4$: $\rho=0.553$ & 0.368 & 0.969 & 0.553 & 0.00 & 0.000\\
+$w_8$ GH ($D_2$) & $C_5$: $\rho=0.305$ & 0.906 & 0.997 & 0.305 & 0.40 & 0.305\\
+$w_2$ Student-$t$ ($D_1$) & $C_5$: $\rho=0.305$ & 0.092 & 0.701 & 0.305 & 0.00 & 0.000\\
+\bottomrule
+\end{tabular}
+\caption{The four breach conclusions in three coordinates. $s$ and $\rho$ are those of
+Table~\ref{tab:verdict}; $\eta=\min\{\sigma(c),\sigma(w)\}$ from the panel's accepted
+findings. At $\kappa=0.5$ the first two layers certify $w_6$ and $w_7$; with the third, no
+breach conclusion is certified as stated.}
+\label{tab:sppanel}
+\end{table}
+
+This is the ``$\eta$ only'' row of Table~\ref{tab:three}: the risk coordinate is in order,
+the statement is not, and the action is to correct or withdraw the statement, since the
+conclusion may still hold. The corrected statements are weaker and say more: the
+long-window Student-$t$ breach is certified \emph{if} the short-window Student-$t$
+breaches, which these data do not settle; and the long-window EVT breach is endorsed to a
+degree between $0.09$ and $0.77$ depending on the threshold and the design of the backtest,
+so it is not established at $\kappa=0.5$. The statistical coordinate did not move, the risk
+coordinate did not move, and the third coordinate withdrew two certificates: what layer 3
+reported could not have been read off layers 1 and 2.
+
+\paragraph{The downward channel, and a limit of the standing rule.} Applied mechanically,
+the three-layer relation $\gamma=a\cdot\tau\cdot\sigma$ of Definition~\ref{def:three} would
+give $\rho(w_7)=1-0.447\times0.4=0.821$ and $\rho(w_2)=\rho(w_8)=1-0.695\times0.7=0.514$:
+the panel would \emph{raise} three endorsements, two of them across $\kappa$, by lowering
+the standing of the blockers $w_3$ and $w_4$. This is the channel of
+Remark~\ref{rem:downward}, and here it points the wrong way. The findings against $w_3$ and
+$w_4$ say that their tenability is \emph{unstable}, in either direction; they do not say
+that the challengers are discredited. A standing that can only discount a challenger
+cannot express a finding of instability, so we do not adopt the coupled values and report
+the layer-2 $\rho$ with $\eta$ beside it. The same holds for $w_2$: its standing of $0$
+removes it as a challenger and would leave $\rho(w_6)=1$ untouched, although the finding
+is about what $w_2$ \emph{says}, not about whether it deserves a hearing. The treatment
+that fits the findings is the one the operator already provides: admit the reviewers'
+execution variants (the window end, the EVT threshold, the backtest design) as worlds, and
+ask whether ``$\rho\ge\kappa$'' holds at all of them. It does not, which is what $\eta=0$
+records. We take from this that disclosure of findings against challengers is not enough:
+the scale must also say which findings \emph{discredit} a challenger and which only make
+its numbers uncertain, and only the first kind may enter $\gamma$.
+
+\paragraph{The decision mechanisms compared.} A backtest alone accepts the long-window
+Student-$t$ model on the Kupiec test and reports its breach. The first two layers certify
+that breach at full degree. The three layers together withdraw the certificate as stated
+and name what would restore it: a window choice fixed in advance, an out-of-sample
+backtest as the tenability, and a breach claim graded by the uncertainty of the estimated
+expected shortfall. None of these is exotic, and each was visible only to a reviewer
+looking at something the first two layers held fixed.
+
+%=====================================================================
+\section{Beyond risk: a template for quantitative methods}
+\label{sec:general}
+
+The five components of Section~\ref{sec:fivecomp} are not specific to risk. Table~\ref{tab:instances} lists the three layers built in this paper and sketches three further instances; the sketches are programmatic.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{p{2.3cm}p{2.6cm}p{2.6cm}p{3.4cm}p{3.4cm}}
+\toprule
+\textbf{Method} & \textbf{Possibilities $W$} & \textbf{Information} & \textbf{Evidence relation
+$\gamma$} & \textbf{Calibration} \\
+\midrule
+Statistics (Section~\ref{sec:stat}) & hypotheses $\theta$ & a sample $x$ & $p$-value function
+or relative likelihood $\pi_x(\theta')$ & factive with confidence $1-\alpha$; anytime with
+e-processes \\
+Risk (Section~\ref{sec:risk}) & fitted models, windows, scenarios & the institution's
+inventory & admissibility $\times$ challenger tenability & exact factivity relative to the
+pre-committed $\gamma$ \\
+Review (Section~\ref{sec:panel}) & reviewers & their findings & every reviewer a full
+challenger; the proposition ``no objection'' is graded & none yet \\
+Model selection / ML (sketch) & models in a hypothesis class & training and validation data &
+Rashomon-type: $\gamma(w,v)$ from loss gap of $v$ to the best \citep{Assa2026QM} & factive
+with confidence from a held-out bound \\
+Forecasting (sketch) & forecasters or forecast systems & a record of scores & relative
+score, calibrated by a scoring-rule test & confidence-factivity from the score's sampling
+law \\
+Machine-produced claims (sketch) & whatever the machine ranges over & its log of claims and
+outcomes & the greatest relation consistent with the log, with a defect measuring the
+distance to any endorsement \citep{Assa2026QM} & to be established; factivity refutable from
+the log \\
+\bottomrule
+\end{tabular}
+\caption{One structure, several methods. The first three rows are the layers developed in this paper (the
+third without a calibration); the remaining three are sketches of what an instance would require.}
+\label{tab:instances}
+\end{table}
+
+\paragraph{What the template buys.} Three things, each already visible in the two
+developed instances. First, a \emph{verdict}: any method that can state its possibilities and its
+relation gets a significance of its own, with a $p$-value-like quantity $1-\K_\gamma p$ and a
+stringency to pre-commit. Second, a \emph{diagnostic}: the hesitation $\Hes_\gamma p$ and the
+graded blocking set name what a binary verdict discards and who is responsible for it. Third,
+a \emph{test of rules}: the representation theorem applied to an existing acceptance rule
+says whether it is an endorsement over any relation at all, and if so recovers the relation;
+Propositions~\ref{prop:bma} and \ref{prop:thresh} are this test applied to two rules from risk
+practice.
+
+\paragraph{The machine case.} The last row of Table~\ref{tab:instances} is the one the
+introduction flagged. A machine-learning system that accepts or rejects claims---flags a
+transaction, certifies a model, declares a risk---has an acceptance rule, usually unwritten.
+If the rule is observed on a log of claims, the audit construction of \citet{Assa2026QM}
+returns the greatest evidence relation consistent with the log and a defect measuring how far
+the rule is from any endorsement; factivity is refutable from the log, though not
+confirmable. What this gives is not an account of what the machine ``knows'' in any rich
+sense, but something a supervisor can use: a statement of whether the machine's rule can be
+read as ``the claim survives every admissible challenger,'' and if so, which challengers it
+admits. That is the same question the paper asks of a backtest and of a model-risk committee,
+and the point of asking it in the same form is that the human and the machine verdicts then
+share a coordinate system. We leave the construction of calibrations for machine-produced
+claims as the open problem it is.
+
+
+\paragraph{Two clarifications on the sketches.} \emph{When the truth is outside the
+set of possibilities.} In Section~\ref{sec:stat} each world is a sampling law, and confidence-factivity
+is stated under $\Pr_\theta$ for $\theta\in W$. In model selection and forecasting the worlds
+are predictors, not laws, and the data come from an external distribution $P$ that need not
+correspond to any world. Definition~\ref{def:conffact} then has to be read relative to a
+designated world: with $w^\star$ a fixed population risk minimiser in $W$, the
+calibration is $P\big(\K_{\mathcal I}q\ge1-\alpha\big)\le\alpha$ for every crisp $q$ false at
+$w^\star$ and every $\alpha$, i.e.\ $P(\gamma_{\mathcal I}(\cdot,w^\star)\le\alpha)\le\alpha$; a
+uniform held-out bound on the loss gaps delivers it at the level for which the bound is
+stated (the population-optimal model is retained among the live challengers with that
+probability).
+Two conventions must not be mixed. If $\gamma(w,v)$ depends only on the loss gap of $v$ to
+the empirical best, it is constant in $w$, as in statistics, not reflexive, and the
+calibration is confidence-factivity at $w^\star$. If instead $\gamma(w,w)=1$ is imposed at
+the deployed model, the operator is exactly factive at the deployed model, as in risk, and
+the held-out bound
+plays the role of the tenability $\tau$. In either case the same validation sample cannot
+both build the relation and calibrate it without a bound that is uniform over the class
+(or a split of $\mathcal I$). \emph{What a log must contain.} Testing (R1)--(R2) and
+recovering $\gamma$ requires observing the system's verdict on \emph{several propositions
+from the same state}---conjunctions and weakenings of claims over the same possibilities---and
+this is a structural audit that usually needs query access. An ordinary deployment log
+records one decision and one outcome per instance for a single task; it suffices to refute
+factivity (a flagged claim that turned out false) and to estimate an error rate, but not to
+test whether the rule is an endorsement. The two audits answer different questions and need
+different data.
+
+%=====================================================================
+\section{Objections and replies}
+\label{sec:objections}
+
+\paragraph{``The statistical half is possibility theory under a modal name.''}
+It is, and Section~\ref{sec:known} says so. Validity-as-possibility is
+\citet{Martin2021}'s; the necessity-measure identity is classical. What the modal operator
+adds is that the \emph{same} operator, with a different relation, is the risk verdict, and
+that the correspondence between a property of the contour (validity) and a property of the
+operator (confidence-factivity) is an equivalence. Neither is visible from possibility theory
+alone, because possibility theory has no second set of possibilities to point the operator at.
+
+\paragraph{``\Luk{} is an arbitrary choice.''}
+Lemma~\ref{lem:crisp} is the answer. The $\Diam$ reading of the $p$-value holds for every
+t-norm. The $\K$ reading of $1-\pv$ needs an involutive negation, and \Luk{} is the
+continuous t-norm that has one. Under \God{} or product the same relation gives the crisp
+verdict of the companion paper, which is not wrong but discards the gradation the relation
+carries. The choice is between seeing the degree and not seeing it.
+
+\paragraph{``Tenability double-counts the statistics in the risk coordinate.''}
+The statistical coordinate $s$ is the working model's \emph{own} tenability. The tenability
+factor in $\gamma$ discounts the \emph{challengers}. These are different numbers about
+different worlds, and Proposition~\ref{prop:indep} is unaffected: a working model can be
+decisively rejected while every challenger of it is tenable, and conversely. What the factor
+does is make the risk verdict depend on the data through the challengers' standing, which is
+what a supervisor means by requiring a credible alternative. It is a pre-commitment choice,
+disclosed under step P2 of Protocol~\ref{prot}, and the crisp verdict is recovered by $\tau\equiv1$.
+
+\paragraph{``A rejected working model is still reflexively its own challenger.''}
+Yes, by Definition~\ref{def:riskrel}, and this is what makes the risk operator exactly
+factive. The alternative convention $\gamma(w,w)=\tau(w)$ would give $\K p(w)\le1-\tau(w)$
+whenever $p(w)=0$, so that a rejected model that reports no breach could nevertheless have
+positive endorsement of the breach, which is incoherent for a factive register. We keep
+reflexivity and let the rejection show in the statistical coordinate, where it belongs.
+
+\paragraph{``The minimum is too conservative; one odd model vetoes everything.''}
+In the crisp verdict it does. In the graded verdict, Proposition~\ref{prop:riskform}(i) says
+that a lone dissenter of strength $\gamma$ lowers endorsement to $1-\gamma$, not to zero,
+and the stringency $\kappa$ decides how much dissent is tolerated. The worked example shows
+the difference: three worlds that the crisp verdict put at $\K p=0$ receive $0.305$, $0.305$
+and $0.553$.
+
+\paragraph{``Then what is the guarantee behind the risk verdict?''}
+There is none of the sampling kind, and Section~\ref{sec:risk} says so. The risk verdict is
+exactly factive relative to a disclosed relation, monotone in that relation, and auditable;
+its failure mode is an omitted or over-discounted challenger, which is visible in the
+disclosed $\gamma$. The statistical verdict's failure mode is a one-in-twenty error, which is
+invisible in any single case. The two guarantees are different in kind, and the protocol
+reports both rather than trading one for the other.
+
+\paragraph{``Is a rule that is not an endorsement therefore illegitimate?''}
+No. Proposition~\ref{prop:thresh} classifies, it does not condemn. A majority-of-models rule
+is a decision policy with whatever operating characteristics it has. What it cannot do is be
+reported as ``the conclusion is supported by the admissible evidence,'' because no admissible
+set can be exhibited whose unanimous survival it records. In governance that report is the
+one asked for, which is why the distinction has teeth there.
+
+%=====================================================================
+\section{Related work}
+\label{sec:related}
+
+\emph{Possibility theory and inferential models.} That a $p$-value function is a valid
+possibility contour is due to \citet{Martin2021}; the inferential-model programme of
+\citet{MartinLiu2015} and the possibilistic calibration of \citet{CellaMartin2022} build
+valid contours as the primary inferential object. Section~\ref{sec:stat} reads those contours
+as evidence relations in a modal operator and adds the equivalence of validity with
+confidence-factivity. The necessity-measure reading of $\K_x$ is classical
+\citep{DuboisPrade1988}.
+
+\emph{Risk measures and backtesting.} Coherent and law-invariant risk measures are due to \citet{Artzner1999} and \citet{Kusuoka2001}, and the case for expected shortfall over Value-at-Risk to \citet{AcerbiTasche2002}; see \citet{FollmerSchied2016} and \citet{McNeilFreyEmbrechts2015}. Backtesting goes back to \citet{Kupiec1995}, \citet{Christoffersen1998} and the supervisory framework of \citet{BCBS1996}; \citet{AcerbiSzekely2014} backtest expected shortfall. Section~\ref{sec:riskmeasure} applies risk functionals not to losses but to the random certificate of a design, which to our knowledge has not been done.
+
+\emph{Falsification and its successors.} The certificate as survival against declared
+challengers is a formal version of the fallibilism of \citet{Popper1959,Popper1963}, and the
+admissibility part of the evidence relation records the step from naive to sophisticated
+falsification in \citet{Lakatos1970}, where only a better rival refutes
+(Section~\ref{sec:poplak}). Severity \citep{MayoSpanos2006,Mayo2018} is the established
+neo-Popperian bridge to statistics, and Section~\ref{sec:severity} shows it to be the
+endorsement curve; the probabilistic acceptance rules ruled out by Proposition~\ref{prop:thresh}
+are the ones \citet{Kyburg1961} exposed with the lottery paradox.
+
+\emph{Graded modal logic and fuzzy rough sets.} The operators of Section~\ref{sec:ops} are
+the fuzzy Kripke modalities of \citet{Hajek1998} and the lower/upper approximations of
+\citet{RadzikowskaKerre2002}, who established their constructive properties; the axiomatic
+representation theorem is due to \citet{WuMiZhang2003,MiZhang2004,SheWang2009}. The exact correspondences between properties of $\K$ and
+of $\gamma$ (factive iff reflexive, and the others) are developed in the two companion
+papers \citep{Assa2026QM,Assa2026QR}, from which Propositions~\ref{prop:basic} and
+\ref{prop:thresh} are taken.
+
+\emph{Evidence and decision.} \citet{Lehmann1993}, \citet{HubbardBayarri2003} and \citet{Gigerenzer2004}
+on the Fisher/Neyman--Pearson hybrid; \citet{Royall1997} and \citet{Mayo2018} on what evidence
+is; \citet{Shafer2021}, \citet{VovkWang2021}, \citet{GrunwaldHeideKoolen2024},
+\citet{Ramdas2023} and \citet{Grunwald2024} on e-values. The lottery-paradox literature
+\citep{Kyburg1961,Leitgeb2017} is the philosophical counterpart of
+Proposition~\ref{prop:thresh}.
+
+\emph{Model risk.} Sensitivity of tail risk measures to model choice
+\citep{Cont2006,EmbrechtsResnickSamorodnitsky1999}, worst-case and distortion bounds over
+model sets \citep{GlassermanXu2014,BarrieuScandolo2015}, and the regulatory practices that
+the companion paper reads as risk significance avant la lettre \citep{FedSR117,BCBS2011StressedVaR}.
+Bayesian model averaging \citep{HoetingMadiganRaftery1999} is the rule
+Proposition~\ref{prop:bma} classifies.
+
+%=====================================================================
+\section{What is known, adapted, and new}
+\label{sec:known}
+
+\emph{Known and credited.} The representation theorem (Theorem~\ref{thm:rep}) and its crisp
+case; the residuated-lattice facts of Section~\ref{sec:ops}; the validity-as-possibility
+observation of \citet{Martin2021}; Ville's inequality; the necessity-measure identity
+$N(A)=1-\sup_{A^c}\pi$; the threshold-acceptance condition of Proposition~\ref{prop:thresh}
+and the factive-iff-reflexive correspondence, both from the companion papers; the crisp
+risk-significance framework, the four-fold table, the protocol and the fitted models and
+backtests, all from \citet{Assa2026RiskSig}.
+
+\emph{Adapted.} Reading the $p$-value as $\Diam$ of the null and $1-\pv$ as $\K$ of the
+alternative (Theorem~\ref{thm:pval}) is the necessity-measure identity restated in modal
+form; its content is the choice of relation (Definition~\ref{def:statrel}) and the
+identification of $\alpha$ with a stringency. The e-value proposition is Ville's inequality
+restated, and the severity identity (Proposition~\ref{prop:severity}) is the
+\citet{MayoSpanos2006} formula read through Lemma~\ref{lem:crisp}. The \emph{mathematics}
+of Theorem~\ref{thm:conf} is also adapted: because a possibility measure is consonant,
+pointwise validity of the contour is equivalent to setwise validity of its necessity measure
+for all false assertions, a foundational fact of the inferential-models literature
+\citep{MartinLiu2015,Martin2021,CellaMartin2022}; and Proposition~\ref{prop:bma} is the
+standard fact that an expectation preserves meets only for a Dirac measure, applied to model
+averaging. The graded risk relation $a\cdot\tau$ is a formalisation of ``credible alternative.''
+
+\emph{New, to our knowledge.} The treatment of statistics, models and agents as three layers of one graded Kripke semantics for risk knowledge, with the agentic layer as a certification over reviewers. Risk-measure knowledge (Definition~\ref{def:krho}): the reading of power as a Value-at-Risk of the certificate, the characterisation of factivity by $\rho(\Unif)<1-\alpha$ (Proposition~\ref{prop:rhofactive}), and Fitch's paradox for every such functional, with its application to what a backtest or a trigger validation can catch (Theorem~\ref{thm:rhofitch}). The reading of the knowledge operator $\K^{\alpha,\beta}$ as the
+power function and the resulting paradox of power (Remark~\ref{rem:power},
+Proposition~\ref{prop:powerparadox}): a design can never be adequately powered to certify that
+a true effect lies in its own underpowered region. The \emph{reading} of setwise validity as factivity with
+confidence---the frequentist weakening of the epistemic axiom $\K p\le p$---and of that
+equivalence as the seam between the evidence and decision jobs (Theorem~\ref{thm:conf},
+Remark~\ref{rem:simul}); the diagnosis of the crisp embedding as degenerate
+(Remark~\ref{rem:crisp}) and its repair; the joint-endorsement formula
+(Proposition~\ref{prop:joint}) and the strong independence statement
+(Proposition~\ref{prop:indep}); the use of the representation theorem as an audit of
+acceptance rules; the graded blocking set, graded pivotality and significance
+curves; the general template of Definition~\ref{def:template} as a proposal; the panel layer and
+the $k$-layer joint and independence statements (Proposition~\ref{prop:panel}, whose
+item (iii) is a corollary of the threshold result; Theorem~\ref{thm:kjoint}, routine
+residuated-lattice algebra that subsumes Proposition~\ref{prop:joint}; and
+Theorem~\ref{thm:kindep}); the confidence
+versions of Fitch's argument (Theorems~\ref{thm:fitch} and \ref{thm:fitchsample}, with the
+one-half bound of Proposition~\ref{prop:selfcert}); the graded rework of the real-data example; and the organisation of the whole as a ladder,
+with the escalation statement (Proposition~\ref{prop:escalation}), which is a packaging of
+the two $k$-layer theorems. None of these is a deep standalone
+theorem. The contribution is that one known operator carries statistical significance, risk
+significance and review, shows how each layer feeds the next, and locates
+the point at which knowledge-from-data becomes knowledge-with-an-error-rate. We have not
+checked the novelty claims against the literature beyond the references cited.
+
+%=====================================================================
+\section{Limitations}
+\label{sec:limits}
+
+The statistical coordinate is a valid contour only to the accuracy of the $\chi^2$
+approximation in the Kupiec statistic; an exact binomial $p$-value function would be
+conservative-valid and the theory applies unchanged. The breach proposition is on expected
+shortfall while the backtests are on the companion VaR, as in the companion paper; an
+Acerbi--Székely ES backtest \citep{AcerbiSzekely2014} would put both coordinates on one
+functional. The tenability factor uses the unconditional Kupiec $p$-value computed in-window;
+Section~\ref{sec:worked} reports how the verdicts move under the conditional-coverage
+$p$-value and why in-sample backtests flatter parameter-rich challengers. The Kupiec
+component assumes exceedances i.i.d.\ under the null, which the Christoffersen component
+tests. The graded
+relation is reflexive by fiat, so the risk operator is factive even at worlds whose own
+tenability is near zero, and a rejected working model that reports no breach vetoes
+endorsement at itself while having no standing as a challenger of others. Lowering the
+self-loop to $\gamma(w,w)=\tau(w)$ does \emph{not} cure this: the residuum is antitone in
+its antecedent, so the change leaves $\K p(w)$ unchanged when $p(w)=1$ and weakly \emph{raises} it
+when $p(w)=0$, at the cost of factivity (Section~\ref{sec:objections}). A governance rule
+that withholds certification at a rejected working model must discount from outside, by
+reporting $\min\{\tau(w_0),\K p(w_0)\}$: the endorsement of the breach capped by the
+possibility $\Diam_xq_0=\tau(w_0)$ that the working model is adequate (a cap, not a joint
+endorsement in the sense of Proposition~\ref{prop:joint}). Under that rule the
+long-window Student-$t$ would be certified to degree $0.533$ on the Kupiec test and $0.026$
+on the Christoffersen test. The framework formalises assertion and says nothing
+about loss, action or the choice of $c$. Whether e-processes support the structural properties
+the risk side uses is open. The panel layer has no calibration: nothing ties a
+reviewer's finding to the truth the way validity ties a contour to it, the strengths of
+findings are a governance scale, and in the illustration of Section~\ref{sec:sppanel} the
+reviewers are instances of the same language model as the author, so their independence is of
+context and not of training; the dispositions are the conductor's; and the standing rule, which can
+only discount a challenger, turned out to be the wrong response to a finding of instability. The
+template of
+Section~\ref{sec:general} is a proposal: only its first three rows are developed, the third without a calibration, and the
+machine-produced-claims row has no calibration yet.
+
+Risk-measure knowledge (Section~\ref{sec:riskmeasure}) is stated for crisp claims and a thresholded functional; a graded version, $\rho(\law_\theta(q))$ itself, is factive only up to $\rho(\Unif)$ and its logic is not worked out, and the trigger and backtest tables assume independent years or days. The references in that section, like the rest of the bibliography, were compiled without online access and should be checked.
+
+%=====================================================================
+\section{Conclusion}
+
+Risk knowledge is a certificate that an institution is prepared to stand behind, and it is
+produced in layers: statistics asks whether the claim could be noise, modelling whether it would
+survive another model, and agents whether it was done and reported correctly. We have written
+the three layers in one graded Kripke semantics. A claim is certified to the degree that it holds
+at every alternative the evidence leaves live; a layer is a choice of alternatives and of what
+keeps them live. In the statistical layer the $p$-value is the possibility of the null and the
+Neyman--Pearson guarantee is factivity with confidence. In the model layer, risk significance is
+certification against credible rival models, exactly factive relative to a pre-committed list.
+In the agentic layer, a claim's standing before a panel is a certification over reviewers, which
+a repeated reviewer does not inflate and which is not a vote.
+
+The layers combine by three rules, for any number of them: each contains the one below,
+certification is the weakest layer's degree, and no layer can be read off the others. Every layer
+must also decide who may challenge, and the Popperian answer certifies less than the Lakatosian.
+And every cautious notion of knowing, from power to Tail Value-at-Risk, has a blind spot that the
+same data cannot certify, so that a validation must state in advance which errors it can catch.
+
+Artificial intelligence makes these questions operational. When the author of a risk analysis
+and its reviewers are machines, the acceptance rules that committees left implicit have to be
+written down, and the semantics says what they must look like to count as certification. In our
+illustration an AI panel withdrew two certificates that statistics and modelling had granted, and
+showed where a rule for coupling the layers fails. The open problem the paper leaves is a
+calibration for the agentic layer: something that ties a reviewer's finding to the truth, as
+validity ties a $p$-value to it.
+
+
+\bibliographystyle{plainnat}
+\bibliography{rk_refs}
+
+\appendix
+\section{Reproducibility}
+\label{app:repro}
+
+The analysis directory contains \texttt{backtest\_orig.py} (fits the eight models and runs
+the backtests; identical to the companion paper's script, path-adjusted), \texttt{analysis.py}
+(graded relation, verdicts, contours, ensemble checks, figures; writes \texttt{outputs.txt}
+and \texttt{graded\_results.csv}) and \texttt{checks.py} (sixty-five numerical checks of
+Lemma~\ref{lem:crisp}, Theorems~\ref{thm:rep}, \ref{thm:pval} and \ref{thm:conf}, and
+Propositions~\ref{prop:basic}, \ref{prop:evalue}, \ref{prop:riskform}, \ref{prop:mono},
+\ref{prop:indep}, \ref{prop:joint}, \ref{prop:bma}, \ref{prop:thresh},
+\ref{prop:selfcert}, \ref{prop:kpfails}, \ref{prop:cross}, \ref{prop:panel},
+Lemma~\ref{lem:fitchprem} and Theorems~\ref{thm:fitchsample}, \ref{thm:kjoint} and
+\ref{thm:kindep} on random and
+constructed instances; all pass). The price series is the daily S\&P~500 index close
+(adjusted close, 3 January 1950 to 21 December 2018) distributed with the companion paper's
+analysis bundle. The code is at \url{https://github.com/hirbod-assa/risk-knowledge}; the price
+series itself is not redistributed there, and the repository describes the file the scripts expect. \texttt{sp\_panel.py} computes the panel standing and the three coordinates of
+Section~\ref{sec:sppanel} from the reviewers' findings; the pre-commitment, the findings and the
+conductor's re-runs are in \texttt{panel/sp500/}. Random seeds are fixed. The tables of Section~\ref{sec:riskmeasure} are reproduced by \texttt{risk\_fitch.py} (catalogue, Gaussian design and backtests, with six checks) and \texttt{trigger\_table.py} (parametric triggers).
+
+\end{document}
+
+\end{document}

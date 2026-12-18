@@ -1,0 +1,4 @@
+n=43  priced 1-in-10  size 0.024  VaR-known from 0.254 (1-in-3.9)  TVaR-known from 0.304 (1-in-3.3)
+n=20  priced 1-in-10  size 0.043  VaR-known from 0.313 (1-in-3.2)  TVaR-known from 0.425 (1-in-2.4)
+n=43  priced 1-in-20  size 0.019  VaR-known from 0.178 (1-in-5.6)  TVaR-known from 0.223 (1-in-4.5)
+n=43  priced 1-in-100  size 0.009  VaR-known from 0.097 (1-in-10.3)  TVaR-known from 0.136 (1-in-7.3)

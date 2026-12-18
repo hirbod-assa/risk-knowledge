@@ -1,0 +1,9 @@
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.toc
+__pycache__/
+data/*.csv
+code/fig_rho_*.pdf

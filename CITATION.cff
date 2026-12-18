@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper."
+title: "Risk Knowledge in the Era of AI: Statistics, models and agents in one graded Kripke semantics"
+type: software
+authors:
+  - family-names: Assa
+    given-names: Hirbod
+    affiliation: "School of Mathematics and Statistics, University College Dublin"
+repository-code: "https://github.com/hirbod-assa/risk-knowledge"

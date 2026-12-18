@@ -1,0 +1,155 @@
+[
+ {
+  "id": "R1-1",
+  "reviewer": "R1",
+  "target": "w2",
+  "strength": 0.6,
+  "title": "w2 breach indicator (ES 4.06 > 4.0) holds only if the 5y window ends in the last five trading days of the file",
+  "evidence": "The end date 21 Dec 2018 is simply the last row of data/sp500_daily.csv. Refitting the Student-t on the 5y calendar window for every end date from 20 Nov to 21 Dec 2018 (22 dates) gives ES_0.99(w2) < 4.0 for all 17 end dates up to 14 Dec (3.82-3.98) and > 4.0 only for the last five (17 Dec 4.015, 18 Dec 4.025, 19 Dec 4.027, 20 Dec 4.028, 21 Dec 4.060). Full re-runs of all eight fits: end 14 Dec 2018 -> ES = [2.138, 3.977, 3.184, 3.015 | 3.185, 5.691, 4.788, 4.688], breach = [0,0,0,0,0,1,1,1]; end 30 Nov -> ES(w2)=3.832; end 28 Sep -> 3.520. Start-boundary and fixed-length variants (start exclusive; last 1260/5040 trading days) and arithmetic returns do NOT flip it (ES(w2) = 4.060, 4.055, 4.032). Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && TAG=end1214 RET=log END=2018-12-14 WIN=cal python3 bt_variant.py && python3 grade.py run/res_end1214.csv (bt_variant.py = backtest_orig.py with only the window/return/output-path lines parametrised; with defaults it reproduces code/backtest_results.csv bit-for-bit; stored variant outputs in /home/claude/work/RSG/panel/sp500/scratch_R1/run/res_*.csv; fast t-only scan: python3 /home/claude/work/RSG/panel/sp500/scratch_R1/tscan.py)",
+  "recommendation": "State that the window end is the data end, report the end-date sensitivity (a table of ES(w2) and the resulting rho for a few end dates), and present the c=4.0 verdicts as conditional on it; or choose c away from ES(w2)."
+ },
+ {
+  "id": "R1-2",
+  "reviewer": "R1",
+  "target": "C1",
+  "strength": 0.6,
+  "title": "'Four of eight worlds breach' becomes three of eight if the window ends on or before 14 Dec 2018",
+  "evidence": "The end date 21 Dec 2018 is simply the last row of data/sp500_daily.csv. Refitting the Student-t on the 5y calendar window for every end date from 20 Nov to 21 Dec 2018 (22 dates) gives ES_0.99(w2) < 4.0 for all 17 end dates up to 14 Dec (3.82-3.98) and > 4.0 only for the last five (17 Dec 4.015, 18 Dec 4.025, 19 Dec 4.027, 20 Dec 4.028, 21 Dec 4.060). Full re-runs of all eight fits: end 14 Dec 2018 -> ES = [2.138, 3.977, 3.184, 3.015 | 3.185, 5.691, 4.788, 4.688], breach = [0,0,0,0,0,1,1,1]; end 30 Nov -> ES(w2)=3.832; end 28 Sep -> 3.520. Start-boundary and fixed-length variants (start exclusive; last 1260/5040 trading days) and arithmetic returns do NOT flip it (ES(w2) = 4.060, 4.055, 4.032). With end 14 Dec 2018 the breaching set is {w6,w7,w8}. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && TAG=end1214 RET=log END=2018-12-14 WIN=cal python3 bt_variant.py && python3 grade.py run/res_end1214.csv (bt_variant.py = backtest_orig.py with only the window/return/output-path lines parametrised; with defaults it reproduces code/backtest_results.csv bit-for-bit; stored variant outputs in /home/claude/work/RSG/panel/sp500/scratch_R1/run/res_*.csv; fast t-only scan: python3 /home/claude/work/RSG/panel/sp500/scratch_R1/tscan.py)",
+  "recommendation": "State that the window end is the data end, report the end-date sensitivity (a table of ES(w2) and the resulting rho for a few end dates), and present the c=4.0 verdicts as conditional on it; or choose c away from ES(w2)."
+ },
+ {
+  "id": "R1-3",
+  "reviewer": "R1",
+  "target": "C3",
+  "strength": 0.6,
+  "title": "w6 certification (rho=1) is lost if the window ends one week earlier: rho(w6)=0.092",
+  "evidence": "The end date 21 Dec 2018 is simply the last row of data/sp500_daily.csv. Refitting the Student-t on the 5y calendar window for every end date from 20 Nov to 21 Dec 2018 (22 dates) gives ES_0.99(w2) < 4.0 for all 17 end dates up to 14 Dec (3.82-3.98) and > 4.0 only for the last five (17 Dec 4.015, 18 Dec 4.025, 19 Dec 4.027, 20 Dec 4.028, 21 Dec 4.060). Full re-runs of all eight fits: end 14 Dec 2018 -> ES = [2.138, 3.977, 3.184, 3.015 | 3.185, 5.691, 4.788, 4.688], breach = [0,0,0,0,0,1,1,1]; end 30 Nov -> ES(w2)=3.832; end 28 Sep -> 3.520. Start-boundary and fixed-length variants (start exclusive; last 1260/5040 trading days) and arithmetic returns do NOT flip it (ES(w2) = 4.060, 4.055, 4.032). With end 14 Dec 2018, w2 no longer breaches and (Kupiec p 0.908, 13/1259) denies w6: rho(w6) = 1-0.908 = 0.092; same at end 30 Nov (0.090) and 28 Sep (0.090). As computed on the stated window the claim reproduces exactly (rho=1). I rate 0.6 rather than 1.0 because the end date is stated in the text; if the conductor regards an end date 5 trading days earlier as equally defensible, this is a verdict flip. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && TAG=end1214 RET=log END=2018-12-14 WIN=cal python3 bt_variant.py && python3 grade.py run/res_end1214.csv (bt_variant.py = backtest_orig.py with only the window/return/output-path lines parametrised; with defaults it reproduces code/backtest_results.csv bit-for-bit; stored variant outputs in /home/claude/work/RSG/panel/sp500/scratch_R1/run/res_*.csv; fast t-only scan: python3 /home/claude/work/RSG/panel/sp500/scratch_R1/tscan.py)",
+  "recommendation": "State that the window end is the data end, report the end-date sensitivity (a table of ES(w2) and the resulting rho for a few end dates), and present the c=4.0 verdicts as conditional on it; or choose c away from ES(w2)."
+ },
+ {
+  "id": "R1-4",
+  "reviewer": "R1",
+  "target": "C4",
+  "strength": 0.6,
+  "title": "rho(w7)=0.553 rests on w3 having 10 exceedances; one week earlier w3 has 11 and rho(w7)=0.355 (< kappa 0.5)",
+  "evidence": "Full re-run with END=2018-12-14: w3 exc 11/1259, Kupiec p 0.645 -> rho(w7)=0.355; END=2018-11-30: 12/1260, p 0.864 -> rho(w7)=0.136; END=2018-09-28: 11/1260 -> 0.357. On the stated window and under start-boundary/arithmetic variants it is stable (0.553-0.555). The kappa=0.5 verdict for w7 therefore flips with the end date. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && TAG=end1214 RET=log END=2018-12-14 WIN=cal python3 bt_variant.py && python3 grade.py run/res_end1214.csv (bt_variant.py = backtest_orig.py with only the window/return/output-path lines parametrised; with defaults it reproduces code/backtest_results.csv bit-for-bit; stored variant outputs in /home/claude/work/RSG/panel/sp500/scratch_R1/run/res_*.csv; fast t-only scan: python3 /home/claude/work/RSG/panel/sp500/scratch_R1/tscan.py)",
+  "recommendation": "Report the sensitivity; do not present 'risk-significant at kappa=0.5' for w7 without it."
+ },
+ {
+  "id": "R1-5",
+  "reviewer": "R1",
+  "target": "C5",
+  "strength": 0.6,
+  "title": "rho(w2)=0.305 becomes 0 (no breach) for end dates up to 14 Dec 2018; rho(w8) moves to 0.49",
+  "evidence": "The end date 21 Dec 2018 is simply the last row of data/sp500_daily.csv. Refitting the Student-t on the 5y calendar window for every end date from 20 Nov to 21 Dec 2018 (22 dates) gives ES_0.99(w2) < 4.0 for all 17 end dates up to 14 Dec (3.82-3.98) and > 4.0 only for the last five (17 Dec 4.015, 18 Dec 4.025, 19 Dec 4.027, 20 Dec 4.028, 21 Dec 4.060). Full re-runs of all eight fits: end 14 Dec 2018 -> ES = [2.138, 3.977, 3.184, 3.015 | 3.185, 5.691, 4.788, 4.688], breach = [0,0,0,0,0,1,1,1]; end 30 Nov -> ES(w2)=3.832; end 28 Sep -> 3.520. Start-boundary and fixed-length variants (start exclusive; last 1260/5040 trading days) and arithmetic returns do NOT flip it (ES(w2) = 4.060, 4.055, 4.032). With END=2018-12-14: rho(w2)=0 by factivity; w4 exc 15/1259, Kupiec p 0.508, so rho(w8)=0.492 (0.303 at end 30 Nov, 0.491 at end 28 Sep). Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && TAG=end1214 RET=log END=2018-12-14 WIN=cal python3 bt_variant.py && python3 grade.py run/res_end1214.csv (bt_variant.py = backtest_orig.py with only the window/return/output-path lines parametrised; with defaults it reproduces code/backtest_results.csv bit-for-bit; stored variant outputs in /home/claude/work/RSG/panel/sp500/scratch_R1/run/res_*.csv; fast t-only scan: python3 /home/claude/work/RSG/panel/sp500/scratch_R1/tscan.py)",
+  "recommendation": "State that the window end is the data end, report the end-date sensitivity (a table of ES(w2) and the resulting rho for a few end dates), and present the c=4.0 verdicts as conditional on it; or choose c away from ES(w2)."
+ },
+ {
+  "id": "R1-6",
+  "reviewer": "R1",
+  "target": "C6",
+  "strength": 0.6,
+  "title": "Audit order (w4 1.39, w3 0.45) changes to w2 0.91, w3 0.65, w4 0.51 if the window ends 14 Dec 2018",
+  "evidence": "Full re-run END=2018-12-14: pivotality = [0, 0.91, 0.65, 0.51, 0,0,0,0]; END=2018-11-30: [0, 0.91, 0.86, 0.70, ...]; END=2018-09-28: [0, 0.91, 0.64, 0.51, ...]. w2 becomes the top audit target because it stops breaching and then overturns w6. Stable under start-boundary and arithmetic-return variants (0.45, 1.39). Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && TAG=end1214 RET=log END=2018-12-14 WIN=cal python3 bt_variant.py && python3 grade.py run/res_end1214.csv (bt_variant.py = backtest_orig.py with only the window/return/output-path lines parametrised; with defaults it reproduces code/backtest_results.csv bit-for-bit; stored variant outputs in /home/claude/work/RSG/panel/sp500/scratch_R1/run/res_*.csv; fast t-only scan: python3 /home/claude/work/RSG/panel/sp500/scratch_R1/tscan.py)",
+  "recommendation": "State that the window end is the data end, report the end-date sensitivity (a table of ES(w2) and the resulting rho for a few end dates), and present the c=4.0 verdicts as conditional on it; or choose c away from ES(w2)."
+ },
+ {
+  "id": "R1-7",
+  "reviewer": "R1",
+  "target": "C7",
+  "strength": 0.6,
+  "title": "Christoffersen-tenability results change with end date: w6 no longer 1, w2 = 0",
+  "evidence": "Full re-run END=2018-12-14, tau = CC p: rho = [0,0,0,0,0, 0.701, 0.802, 0.688] versus stated [.,0.682,.,.,.,1,0.863,0.682]; 'all four breaching worlds risk-significant' becomes three and 'w6 stays 1' fails (0.701). Stable on the stated window and under start-boundary/arithmetic variants. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && TAG=end1214 RET=log END=2018-12-14 WIN=cal python3 bt_variant.py && python3 grade.py run/res_end1214.csv (bt_variant.py = backtest_orig.py with only the window/return/output-path lines parametrised; with defaults it reproduces code/backtest_results.csv bit-for-bit; stored variant outputs in /home/claude/work/RSG/panel/sp500/scratch_R1/run/res_*.csv; fast t-only scan: python3 /home/claude/work/RSG/panel/sp500/scratch_R1/tscan.py)",
+  "recommendation": "State that the window end is the data end, report the end-date sensitivity (a table of ES(w2) and the resulting rho for a few end dates), and present the c=4.0 verdicts as conditional on it; or choose c away from ES(w2)."
+ },
+ {
+  "id": "R1-8",
+  "reviewer": "R1",
+  "target": "C8",
+  "strength": 0.6,
+  "title": "The w6 leg of 'coordinates come apart' (s_K=0.467, rho=1) depends on the end date",
+  "evidence": "END=2018-12-14 gives rho(w6)=0.092 with s_K=0.467 unchanged; the w8 leg becomes s_K=0.871 (40 exc, p 0.129), rho=0.492; the w1 leg (s=1, rho=0) is stable in every variant. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && TAG=end1214 RET=log END=2018-12-14 WIN=cal python3 bt_variant.py && python3 grade.py run/res_end1214.csv (bt_variant.py = backtest_orig.py with only the window/return/output-path lines parametrised; with defaults it reproduces code/backtest_results.csv bit-for-bit; stored variant outputs in /home/claude/work/RSG/panel/sp500/scratch_R1/run/res_*.csv; fast t-only scan: python3 /home/claude/work/RSG/panel/sp500/scratch_R1/tscan.py)",
+  "recommendation": "State that the window end is the data end, report the end-date sensitivity (a table of ES(w2) and the resulting rho for a few end dates), and present the c=4.0 verdicts as conditional on it; or choose c away from ES(w2)."
+ },
+ {
+  "id": "R1-9",
+  "reviewer": "R1",
+  "target": "C11",
+  "strength": 0.6,
+  "title": "Certified capital lines 4.06% (w6) and 4.78% (w7 at kappa=0.5) depend on the end date",
+  "evidence": "The 4.06 line is ES(w2); with END=2018-12-14 it is 3.977 (<4.0), 3.832 at end 30 Nov, 3.520 at end 28 Sep; 4.028 at end 20 Dec; 4.032 with arithmetic returns. The kappa=0.5 line for w7 (4.78) requires tau(w3)<=0.5; with END=2018-12-14 tau(w3)=0.645 so the w7 line at kappa=0.5 falls to ES(w3)=3.18. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && TAG=end1214 RET=log END=2018-12-14 WIN=cal python3 bt_variant.py && python3 grade.py run/res_end1214.csv (bt_variant.py = backtest_orig.py with only the window/return/output-path lines parametrised; with defaults it reproduces code/backtest_results.csv bit-for-bit; stored variant outputs in /home/claude/work/RSG/panel/sp500/scratch_R1/run/res_*.csv; fast t-only scan: python3 /home/claude/work/RSG/panel/sp500/scratch_R1/tscan.py)",
+  "recommendation": "Report these lines with their end-date sensitivity."
+ },
+ {
+  "id": "R1-10",
+  "reviewer": "R1",
+  "target": "C9",
+  "strength": 0.3,
+  "title": "D1 Akaike weights (EVT 0.44 / GH 0.56, gap 0.49) move well beyond rounding under one-day or definitional changes",
+  "evidence": "EVT-minus-GH AIC gap on D1 and weights (EVT, GH): stated window 0.49 (0.439, 0.561); end 20 Dec 2018 (one day earlier) 1.63 (0.307, 0.693); end 14 Dec -0.45 (0.556, 0.444), i.e. order reversed; last 1260 trading days 0.68 (0.416, 0.584); arithmetic instead of log losses 2.11 (0.259, 0.741). The threshold 0.439 moves accordingly. The D1 verdict of the threshold rule (reject) and the D2 weights (GH 1.00) do not change in any variant. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && python3 grade.py run/res_end1220.csv run/res_end1214.csv run/res_n252.csv run/res_arith.csv (regenerate with TAG=.. RET=log|arith END=.. WIN=cal|n252 python3 bt_variant.py)",
+  "recommendation": "Quote the weights as approximate (e.g. 'roughly even between EVT and GH') and note the threshold 0.439 is not stable."
+ },
+ {
+  "id": "R1-11",
+  "reviewer": "R1",
+  "target": "w8",
+  "strength": 0.3,
+  "title": "w8 exceedance count is knife-edge: 39 or 40 depending on whether the start day 21 Dec 1998 is included",
+  "evidence": "D2 is 20 years plus one day (both 1998-12-21 and 2018-12-21 included). The 40th largest D2 loss is 3.587; fitted GH VaR is 3.597 (39 exc, Kupiec p 0.094, CC p 0.003). Dropping the first day (WIN=excl, n=5033) gives VaR 3.583, 40 exc, Kupiec p 0.129, CC p 0.005; last 5040 trading days gives 40 exc, p 0.127. The VaR move of 0.014 from removing one ordinary day reflects GH optimiser/Monte-Carlo noise rather than the data point itself (for R2/R4). ES moves 4.717 -> 4.713 / 4.697; breach unaffected; no rho changes because w8 breaches. gamma entries 0.094 in the gamma table would read 0.129. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && TAG=excl WIN=excl python3 bt_variant.py && python3 grade.py run/res_excl.csv; python3 tscan.py (order statistics)",
+  "recommendation": "Say tau(w8) is about 0.1 and note the count is 39-40; state the window convention (start inclusive)."
+ },
+ {
+  "id": "R1-12",
+  "reviewer": "R1",
+  "target": "w3",
+  "strength": 0.3,
+  "title": "w3 exceedance count (10) and tenability 0.447 are end-date sensitive",
+  "evidence": "EVT D1: 10/1259 (p 0.447) on stated window and at end 20 Dec; 11/1259 (p 0.645) at end 14 Dec; 12/1260 (p 0.864) at end 30 Nov; 11/1260 (p 0.643) at end 28 Sep. ES(w3) stays 3.03-3.18 (never breaches). Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && python3 grade.py run/res_end*.csv",
+  "recommendation": "Report with C4 sensitivity."
+ },
+ {
+  "id": "R1-13",
+  "reviewer": "R1",
+  "target": "w4",
+  "strength": 0.3,
+  "title": "w4 exceedance count (14) and tenability 0.695 are end-date sensitive",
+  "evidence": "GH D1: 14/1259 (p 0.695) on stated window; 15/1259 (p 0.508) at end 14 Dec; 14/1260 (0.697) at end 30 Nov; 15/1260 (0.509) at end 28 Sep. ES(w4) 2.77-3.06 (never breaches). Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && python3 grade.py run/res_end*.csv",
+  "recommendation": "Report with C5 sensitivity."
+ },
+ {
+  "id": "R1-14",
+  "reviewer": "R1",
+  "target": "w6",
+  "strength": 0.0,
+  "title": "Arithmetic instead of log losses changes w6 exceedances 46 -> 40 (Kupiec p 0.533 -> 0.129); no verdict effect",
+  "evidence": "RET=arith full re-run: ES = [2.151, 4.032, 3.130, 3.017 | 3.178, 5.669, 4.667, 4.667]; exc = [33,12,10,14 | 91,40,47,39]; same breach set, same rho (0.305, 1, 0.553, 0.305) and pivotality. The text defines log losses and the code follows it, so this is a note: the proposition is phrased as a percent daily loss, for which the arithmetic loss is the literal quantity. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && TAG=arith RET=arith python3 bt_variant.py && python3 grade.py run/res_arith.csv",
+  "recommendation": "Optional footnote that results are for log losses and that the verdicts are unchanged with simple returns."
+ },
+ {
+  "id": "R1-15",
+  "reviewer": "R1",
+  "target": "C13",
+  "strength": 0.0,
+  "title": "93 exceedances reproduces; 'clustered in 2008' is accurate but 2008 holds 28 of 93",
+  "evidence": "Normal D2 exceedances by year: 1999:1, 2000:6, 2001:5, 2002:9, 2003:2, 2007:3, 2008:28, 2009:14, 2010:7, 2011:9, 2015:3, 2016:1, 2018:5 (sum 93); expected 50.34. With arithmetic losses the count is 91; with end 30 Nov or 28 Sep 2018 it is 92. Reproduce: recompute hits = L > 2.7804 on the D2 losses and group by year (snippet in my summary; data check d1.py in /home/claude/work/RSG/panel/sp500/scratch_R1)",
+  "recommendation": "None required; could say '2008-09'."
+ },
+ {
+  "id": "R1-16",
+  "reviewer": "R1",
+  "target": "C10",
+  "strength": 0.0,
+  "title": "Quota verdicts are stable across all data variants, but D1 'one of four' becomes 'none of four' for earlier end dates",
+  "evidence": "In all 8 variants D2 has 3 of 4 breaching and D1 has 1 of 4 (stated end, 20 Dec, start/length/arithmetic variants) or 0 of 4 (end <= 14 Dec 2018); majority and 3-of-4 accept on D2 and reject on D1, unanimity rejects on both, in every variant. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R1 && python3 grade.py run/res_*.csv",
+  "recommendation": "None."
+ },
+ {
+  "id": "R1-17",
+  "reviewer": "R1",
+  "target": "w5",
+  "strength": 0.0,
+  "title": "Price column: 'Adj Close' is identical to 'Close' in every row, so the series is the price index, not total return",
+  "evidence": "max |Close - Adj Close| = 0 over all 17,356 rows (python3 /home/claude/work/RSG/panel/sp500/scratch_R1/d1.py). Losses therefore exclude dividends (roughly 0.008% per day at a 2% yield), which would lower every ES by under 0.01 percentage points: not enough to move w2 (4.060) below 4.0 or change any count materially. Using the index level is standard for this kind of example. Applies equally to all eight worlds.",
+  "recommendation": "Say 'S&P 500 price index (dividends excluded)' in the setup."
+ }
+]

@@ -1,0 +1,119 @@
+[
+ {
+  "id": "R3-1",
+  "reviewer": "R3",
+  "target": "w3",
+  "strength": 0.6,
+  "title": "In-window chi-square Kupiec p-value overstates tau(w3) about twofold; out-of-sample it is unstable (0.45 to 0.91)",
+  "evidence": "Parametric bootstrap, truth = fitted EVT 5y model (GPD tail above the 90% quantile, kernel-smoothed body), n=1259, refit by the same estimator, in-window count, 2000 replications: exceedance count has sd 2.06 (binomial 3.53), range 7..20; rejection rate of the chi2(1) Kupiec test = 0.000 / 0.000 / 0.004 at nominal 1% / 5% / 10%. The observed LR (10 exceedances) is exceeded in 23.2% of replications (MC s.e. 0.009), so the calibrated in-window p-value is 0.23, not 0.447. Out of sample the answer goes the other way and depends on the design: rolling trailing-1259-day refit over the same 1259 days gives 10 / 11 / 13 / 13 exceedances at refit step 21 / 63 / 126 / 252 days (Kupiec p 0.447 / 0.645 / 0.908 / 0.908); hold-out split (fit first 50% / 60% of D1) gives 8/630 (p 0.51) and 6/504 (p 0.68). One exceedance more or fewer moves tau(w3) by about 0.2 (9:0.284, 10:0.447, 11:0.645, 12:0.866). Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R3 && for w in w1 w5 w3 w7; do python3 sim.py $w 2000; done; python3 sim.py w2 1000; python3 sim.py w6 400; python3 sim.py w4 200; python3 sim.py w8 80; python3 summarize.py  (-> sim_validity_summary.csv; per-replicate sim_w*.csv) ; cd /home/claude/work/RSG/panel/sp500/scratch_R3 && for s in 21 63 126 252; do python3 oos.py NTE $s; done; python3 oos.py G 63; python3 oos_w4_steps.py 21 126 252; python3 consolidate.py  (-> oos_all.csv; daily hits in oos_rolling_w*_step*.csv)",
+  "recommendation": "Do not present 0.447 as the tenability of w3 without a range. Report a calibrated (parametric-bootstrap) in-window p-value and at least one out-of-sample p-value alongside it."
+ },
+ {
+  "id": "R3-2",
+  "reviewer": "R3",
+  "target": "C4",
+  "strength": 0.6,
+  "title": "rho(w7)=0.553 is not stable: 0.09 to 0.77 across defensible tenability backtests, straddling kappa=0.5",
+  "evidence": "rho(w7)=1-tau(w3). In-window chi2 (paper): 0.553. In-window calibrated by simulation: tau 0.232 -> rho 0.768. Rolling out-of-sample, refit step 21/63/126/252: tau 0.447/0.645/0.908/0.908 -> rho 0.553/0.355/0.092/0.092. Hold-out 50%/60%: tau 0.514/0.677 -> rho 0.486/0.323. So the section's reading 'at kappa=0.5 the EVT breach is risk-significant' holds in-window but fails in 5 of the 6 out-of-sample variants run. The arithmetic of C4 from the stored p-value is correct. Note the section says an out-of-sample backtest would 'raise the endorsements'; for w7 it lowers it. Files: /home/claude/work/RSG/panel/sp500/scratch_R3/oos_all.csv, sim_validity_summary.csv. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R3 && for s in 21 63 126 252; do python3 oos.py NTE $s; done; python3 oos.py G 63; python3 oos_w4_steps.py 21 126 252; python3 consolidate.py  (-> oos_all.csv; daily hits in oos_rolling_w*_step*.csv)",
+  "recommendation": "State rho(w7) with its range under the alternative tenability tests, and drop or qualify the kappa=0.5 significance reading for w7. If the conductor regards the rolling out-of-sample backtest as an equally defensible execution choice, this meets the pre-committed description of a blocker for that reading."
+ },
+ {
+  "id": "R3-3",
+  "reviewer": "R3",
+  "target": "C5",
+  "strength": 0.6,
+  "title": "rho(w2)=rho(w8)=0.305 moves to 0.31 to 0.76 out of sample; crosses kappa=0.5 in two of six variants",
+  "evidence": "rho=1-tau(w4). In-window chi2 0.695 -> 0.305; the in-window value is well calibrated (simulated p for the observed LR 0.70, 200 replications). Rolling out-of-sample GH 5y, refit step 21/63/126/252: 14/15/15/17 exceedances of 1259, Kupiec p 0.695/0.508/0.508/0.236 -> rho 0.305/0.492/0.492/0.764. Hold-out 50%/60%: 8/630 (p 0.514) and 7/504 (p 0.407) -> rho 0.486/0.593. The direction the section predicts (lower tau(w4)) is confirmed and now has a size: the 'not risk-significant at kappa=0.5' reading for w2 and w8 survives in four variants (two of them at 0.49) and fails in two. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R3 && for s in 21 63 126 252; do python3 oos.py NTE $s; done; python3 oos.py G 63; python3 oos_w4_steps.py 21 126 252; python3 consolidate.py  (-> oos_all.csv; daily hits in oos_rolling_w*_step*.csv)",
+  "recommendation": "Report the out-of-sample range next to 0.305 and say that the kappa=0.5 reading for w2 and w8 is at the boundary."
+ },
+ {
+  "id": "R3-4",
+  "reviewer": "R3",
+  "target": "w4",
+  "strength": 0.3,
+  "title": "In-window Kupiec p of the principal blocker is well calibrated; out-of-sample tenability is lower (0.24 to 0.69)",
+  "evidence": "Simulation with the fitted GH 5y model as truth (n=1259, 200 replications, refit by Nelder-Mead from 2 starts incl. the true parameters at tolerance 1e-5 rather than the subject's 12 cold starts at 1e-6; exact quantile instead of 1.5M-draw Monte Carlo): count sd 2.61 (binomial 3.53); rejection rate 0.000 / 0.015 / 0.045 at nominal 1/5/10%; calibrated p for 14 exceedances = 0.70 against the reported 0.695. So the in-window test is conservative for GH but tau(w4) itself is not inflated by it. The stored VaR (2.3800, Monte Carlo) differs from the exact quantile of the fitted law (2.3858); the count stays 14 (neighbouring losses 2.360 and 2.399). Out of sample: see R3-3 (p 0.24 to 0.69). Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R3 && for w in w1 w5 w3 w7; do python3 sim.py $w 2000; done; python3 sim.py w2 1000; python3 sim.py w6 400; python3 sim.py w4 200; python3 sim.py w8 80; python3 summarize.py  (-> sim_validity_summary.csv; per-replicate sim_w*.csv)",
+  "recommendation": "Keep 0.695 as the in-window value; add the out-of-sample range. Replace the sentence that w4 'is the world most flattered' by in-sample optimism (see R3-7)."
+ },
+ {
+  "id": "R3-5",
+  "reviewer": "R3",
+  "target": "C6",
+  "strength": 0.3,
+  "title": "Pivotality values move with the tenability test; the audit order w4 then w3 reverses in one out-of-sample variant",
+  "evidence": "varpi(w4)=2*tau(w4), varpi(w3)=tau(w3). Paper: 1.39, 0.45. In-window calibrated: 1.39, 0.23. Rolling step 63: 1.02, 0.65; step 126: 1.02, 0.91; step 252: 0.47, 0.91 (order reversed); hold-out 50%: 1.03, 0.51; 60%: 0.81, 0.68. 'No other world overturns a breach' is unaffected (it depends on the breach indicators only). Source: /home/claude/work/RSG/panel/sp500/scratch_R3/oos_all.csv.",
+  "recommendation": "Report the pivotalities as in-window values and note the order is not invariant to the backtest design."
+ },
+ {
+  "id": "R3-6",
+  "reviewer": "R3",
+  "target": "C7",
+  "strength": 0.6,
+  "title": "Christoffersen chi2(2) p-values are strongly conservative here; calibrated values give rho(w7)=0.98 and rho(w2)=rho(w8)=0.84",
+  "evidence": "Under each fitted model (iid) with in-window refit, the CC test rejects at nominal 5% in 1.5% (t 5y), 0.7% (EVT 5y), 1.0% (GH 5y), 1.8% (t 20y), 0.8% (EVT 20y) of replications; at nominal 10%: 2.2%, 1.0%, 1.0%, 4.3%, 1.6%. Part is small-sample discreteness of the independence statistic, not estimation: with a KNOWN 1% VaR and iid hits the CC test rejects 3.2% at nominal 5% for n=1259 and 3.4% for n=5034 (4000 replications, cc_knownVaR_size.csv). Calibrated p-values of the observed CC statistics: w2 0.180 (reported 0.299), w3 0.016 (0.137), w4 0.164 (0.318; 200 reps, s.e. 0.026), w6 0.0075 (0.026), w7 0.0055 (0.031), w8 0.012 (0.003; 80 reps). With these as tenability: rho(w7)=0.984 (paper 0.863), rho(w2)=rho(w8)=0.836 (paper 0.682); w6 stays 1; all four breaching worlds remain significant at kappa=0.5. s_CC(w3) becomes 0.984 and crosses the 0.95 line of the plane figure (paper 0.863). Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R3 && for w in w1 w5 w3 w7; do python3 sim.py $w 2000; done; python3 sim.py w2 1000; python3 sim.py w6 400; python3 sim.py w4 200; python3 sim.py w8 80; python3 summarize.py  (-> sim_validity_summary.csv; per-replicate sim_w*.csv) ; python3 cc_known.py",
+  "recommendation": "Either calibrate the CC p-values by simulation or state that the chi2(2) reference understates the evidence against the short-window models; correct the position of w3 in the plane figure if calibrated values are adopted."
+ },
+ {
+  "id": "R3-7",
+  "reviewer": "R3",
+  "target": "C12",
+  "strength": 0.3,
+  "title": "Valid in the stated sense (conservative in-window), but far from exact, and not strictly valid once the VaR is taken as known",
+  "evidence": "Actual rejection rate of the in-window chi2(1) Kupiec test at nominal 1% / 5% / 10%, truth = each fitted model, refit each replicate: w1 0.002/0.028/0.073 (2000 reps); w2 0.001/0.018/0.057 (1000); w3 0.000/0.000/0.004 (2000); w4 0.000/0.015/0.045 (200); w5 0.005/0.025/0.062 (2000); w6 0.003/0.028/0.063 (400); w7 0.000/0.001/0.008 (2000); w8 0.000/0.000/0.025 (80). All at or below nominal, so Pr(p<=a)<=a holds at the three levels for every world. Two qualifications. (i) The conservatism is not ordered by parameter count as the section says: count sd relative to binomial is 0.85 Normal, 0.84 t, 0.74 GH, 0.58 EVT on D1 (0.85, 0.85, 0.56, 0.61 on D2); EVT, not GH, is the most flattered. (ii) The same chi2 test with a known VaR (exact binomial enumeration) has size 0.0100/0.0502/0.1197 at n=1259 and 0.0108/0.0559/0.1043 at n=5034, i.e. slightly anti-conservative at 10% (n=1259) and at 5% (n=5034); this matters for any out-of-sample replacement. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R3 && for w in w1 w5 w3 w7; do python3 sim.py $w 2000; done; python3 sim.py w2 1000; python3 sim.py w6 400; python3 sim.py w4 200; python3 sim.py w8 80; python3 summarize.py  (-> sim_validity_summary.csv; per-replicate sim_w*.csv) ; python3 a_edge.py (last lines: exact sizes)",
+  "recommendation": "Reword C12/the caution: the in-window p-value is conservative (valid), by a family-dependent factor that is largest for EVT; use an exact binomial or simulated reference if an out-of-sample test is adopted."
+ },
+ {
+  "id": "R3-8",
+  "reviewer": "R3",
+  "target": "w8",
+  "strength": 0.3,
+  "title": "tau(w8)=0.094 is overstated in-window (calibrated about 0.04) and the 20y GH is rejected by a rolling out-of-sample backtest",
+  "evidence": "Simulation under the fitted GH 20y model (n=5034, 80 replications only, 2 warm starts per refit): in-window count mean 51.2, sd 3.95, minimum 43; the observed 39 is below every replicate; two-sided calibrated p = 3/81 = 0.037 (resolution limited by 80 reps). Rolling out-of-sample (trailing 5034 days, refit every 63 days, warm-started fits): 75 exceedances against 50.3, Kupiec p 0.0011. Hold-out 50%/60%: 12/2517 (p 0.003), 5/2014 (p 5e-5). The stored VaR 3.5972 is a Monte Carlo quantile; the exact quantile of the fitted law is 3.5886 and the nearest loss below is 3.5867, so the count of 39 survives by 0.002 (40 would give p 0.129). No verdict at c=4.0 depends on tau(w8) because w8 breaches. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R3 && for w in w1 w5 w3 w7; do python3 sim.py $w 2000; done; python3 sim.py w2 1000; python3 sim.py w6 400; python3 sim.py w4 200; python3 sim.py w8 80; python3 summarize.py  (-> sim_validity_summary.csv; per-replicate sim_w*.csv) ; ONLY20=_D2 python3 oos.py G 63",
+  "recommendation": "Compute the GH VaR by quadrature rather than simulation; report tau(w8) as at most about 0.04 to 0.09."
+ },
+ {
+  "id": "R3-9",
+  "reviewer": "R3",
+  "target": "w6",
+  "strength": 0.3,
+  "title": "w6 passes in-window but is rejected by every out-of-sample backtest run",
+  "evidence": "In-window 46/5034, p 0.533 (calibrated in-window 0.49, 400 reps). Rolling out-of-sample over the same 5034 days (trailing 5034-day fit): 81/83/85/85 exceedances at refit step 21/63/126/252, Kupiec p 7e-5 to 8e-6, against 50.3 expected. Hold-out split of D2 at 50%/60%: 15/2517 (p 0.028) and 6/2014 (p 2e-4), too few. The tenability of w6 therefore falls from about 0.5-0.6 to below 0.03 in all six variants. No verdict at c=4.0 changes, because w6 breaches and so denies nothing; only the gamma entries in its column change. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R3 && for s in 21 63 126 252; do python3 oos.py NTE $s; done; python3 oos.py G 63; python3 oos_w4_steps.py 21 126 252; python3 consolidate.py  (-> oos_all.csv; daily hits in oos_rolling_w*_step*.csv)",
+  "recommendation": "Say in the text that the long-window heavy-tailed fits pass the coverage test only in-window."
+ },
+ {
+  "id": "R3-10",
+  "reviewer": "R3",
+  "target": "w7",
+  "strength": 0.3,
+  "title": "w7 passes in-window but is rejected by every out-of-sample backtest run",
+  "evidence": "In-window 47/5034, p 0.632 (calibrated in-window 0.49, 2000 reps). Rolling out-of-sample over the same 5034 days (trailing 5034-day fit): 73/76/76/76 exceedances, Kupiec p 0.0026 to 0.0007, against 50.3 expected. Hold-out split of D2 at 50%/60%: 14/2517 (p 0.015) and 6/2014 (p 2e-4), too few. The tenability of w7 therefore falls from about 0.5-0.6 to below 0.03 in all six variants. No verdict at c=4.0 changes, because w7 breaches and so denies nothing; only the gamma entries in its column change. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R3 && for s in 21 63 126 252; do python3 oos.py NTE $s; done; python3 oos.py G 63; python3 oos_w4_steps.py 21 126 252; python3 consolidate.py  (-> oos_all.csv; daily hits in oos_rolling_w*_step*.csv)",
+  "recommendation": "Say in the text that the long-window heavy-tailed fits pass the coverage test only in-window."
+ },
+ {
+  "id": "R3-11",
+  "reviewer": "R3",
+  "target": "C8",
+  "strength": 0.3,
+  "title": "The illustration 'w6 is statistically quiet (s_K=0.467) yet rho=1' holds only for the in-window backtest",
+  "evidence": "s_K(w6)=1-Kupiec p: in-window 0.467 (calibrated 0.51); rolling out-of-sample 0.9999+ (81 to 85 exceedances against 50.3); hold-out 0.972 and 0.9998. s_K(w8): in-window 0.906, calibrated about 0.96, rolling out-of-sample 0.999. w1: s=1, rho=0 in every variant. The qualitative claim that the coordinates come apart survives through w1 and w8; the w6 leg does not survive out of sample. Source: /home/claude/work/RSG/panel/sp500/scratch_R3/oos_all.csv.",
+  "recommendation": "Qualify the w6 example as an in-window statement or use w1/w8 as the illustration."
+ },
+ {
+  "id": "R3-12",
+  "reviewer": "R3",
+  "target": "C2",
+  "strength": 0.0,
+  "title": "Normal rejection confirmed in-window and rolling out-of-sample; a hold-out split of D2 does not reject it",
+  "evidence": "Recomputed in-window: w1 34/1259, Kupiec p 5.4e-7, CC p 2.7e-9; w5 93/5034, 6.5e-8, 7.0e-10; no simulated replicate out of 2000 reaches the observed LR (calibrated p < 0.0005). Rolling out-of-sample: w1 26 or 27 of 1259 (p 4e-4 to 9e-4), w5 131 to 133 of 5034 (p about 1e-21). Hold-out D1: 16/630 (p 0.0011), 15/504 (p 0.0003). Hold-out D2: 29/2517 (p 0.45) and 13/2014 (p 0.087), not rejected, because the training part contains 2008 and the test part is calm. Note the out-of-sample D1 p-values are near but not all below 0.001. Reproduce: cd /home/claude/work/RSG/panel/sp500/scratch_R3 && for s in 21 63 126 252; do python3 oos.py NTE $s; done; python3 oos.py G 63; python3 oos_w4_steps.py 21 126 252; python3 consolidate.py  (-> oos_all.csv; daily hits in oos_rolling_w*_step*.csv)",
+  "recommendation": "None required; C2 as stated (in-window) is correct."
+ },
+ {
+  "id": "R3-13",
+  "reviewer": "R3",
+  "target": "w2",
+  "strength": 0.0,
+  "title": "tau(w2)=0.908 is the least stable passing value out of sample (0.31 to 0.87), with clustered out-of-sample exceedances",
+  "evidence": "In-window 13/1259, p 0.908 (calibrated 1.0: 13 is the modal count). Rolling out-of-sample 12/14/15/15 exceedances (p 0.87/0.69/0.51/0.51) with CC p 0.015/0.0012/0.0016/0.0016; hold-out 9/630 (p 0.31), 7/504 (p 0.41). tau(w2) enters only gamma(w1,w2) and gamma(w6,w2); at c=4.0 w2 breaches, so no verdict moves. It does set the height of the w6 significance curve between 4.06 and 5.69 (1-tau(w2): 0.09 in-window, 0.13 to 0.69 out of sample). Source: /home/claude/work/RSG/panel/sp500/scratch_R3/oos_all.csv.",
+  "recommendation": "Optional remark where the w6 curve is discussed."
+ }
+]

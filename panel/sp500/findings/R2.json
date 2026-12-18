@@ -1,0 +1,155 @@
+[
+ {
+  "id": "R2-1",
+  "reviewer": "R2",
+  "target": "w2",
+  "strength": 1.0,
+  "title": "Breach indicator p(w2)=1 is a coin flip: ES 4.06 vs c=4.0, bootstrap P(ES<=4.0)=0.49; flips on deleting one observation or shifting the window end by a week",
+  "evidence": "Numerically the w2 fit is stable (80 restarts, Nelder-Mead and BFGS from random starts: nu=2.68391, nll range 1430.8392419157904..954, exact ES 4.0628; code's grid value 4.0601) [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 t_check.py]. Statistically the margin 0.06 over c=4.0 is 0.15 bootstrap standard deviations: iid nonparametric bootstrap of the D1 Student-t MLE, B=1000, seed 12345: ES sd 0.426, 95% interval [3.36, 4.99], P(ES<=4.0)=0.489; parametric bootstrap sd 0.459, P(ES<=4.0)=0.429; profile likelihood: nu=2.75 gives ES=3.951 at deviance 0.057, nu=2.9 gives ES=3.731 at deviance 0.56 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 t_boot.py, output in t_boot.out]. Deleting any ONE of the six most extreme days (the five largest losses or the largest gain) gives ES 3.965-3.991 <= 4.0; ending the 5y window 5 trading days earlier (2018-12-14) gives ES 3.980, 10 days earlier 3.947; simple-return instead of log losses 4.034 (no flip); loc fixed at 0: 4.059 (no flip) [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 w2_var.py].",
+  "recommendation": "Note for calibration: no purely numerical choice (optimiser, starts, tolerance, ES formula, fixed location, simple vs log returns) flips it; the flip comes from sampling variability, one-observation deletion and a one-week shift of the window end. Do not feed w2 into the inventory as a crisp breach. Report ES(w2) with an interval and carry a graded/uncertain p(w2), or choose c away from a fitted ES; state explicitly which verdicts are conditional on p(w2)=1."
+ },
+ {
+  "id": "R2-2",
+  "reviewer": "R2",
+  "target": "C1",
+  "strength": 0.6,
+  "title": "'Four of eight worlds breach' depends on w2, whose breach is statistically undetermined",
+  "evidence": "Numerically the w2 fit is stable (80 restarts, Nelder-Mead and BFGS from random starts: nu=2.68391, nll range 1430.8392419157904..954, exact ES 4.0628; code's grid value 4.0601) [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 t_check.py]. Statistically the margin 0.06 over c=4.0 is 0.15 bootstrap standard deviations: iid nonparametric bootstrap of the D1 Student-t MLE, B=1000, seed 12345: ES sd 0.426, 95% interval [3.36, 4.99], P(ES<=4.0)=0.489; parametric bootstrap sd 0.459, P(ES<=4.0)=0.429; profile likelihood: nu=2.75 gives ES=3.951 at deviance 0.057, nu=2.9 gives ES=3.731 at deviance 0.56 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 t_boot.py, output in t_boot.out]. Deleting any ONE of the six most extreme days (the five largest losses or the largest gain) gives ES 3.965-3.991 <= 4.0; ending the 5y window 5 trading days earlier (2018-12-14) gives ES 3.980, 10 days earlier 3.947; simple-return instead of log losses 4.034 (no flip); loc fixed at 0: 4.059 (no flip) [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 w2_var.py]. With p(w2)=0 the count is three of eight. The statement is true of the point estimates as computed (ES(w2)>4.0 under every optimiser and ES formula tried), hence 0.6 and not 1.0.",
+  "recommendation": "State C1 as 'three robustly, w2 marginal (ES 4.06, sd about 0.43)'."
+ },
+ {
+  "id": "R2-3",
+  "reviewer": "R2",
+  "target": "C3",
+  "strength": 1.0,
+  "title": "Certification of w6 (rho=1) rests entirely on the hair-breadth breach of w2; if w2 does not breach rho(w6)=0.092",
+  "evidence": "gamma(w6,w2)=tau(w2)=0.908 is the strongest challenge to w6. Setting ES(w2)=3.99 (all else as stored) gives rho(w6)=1-0.908=0.092 under Kupiec tenability and 0.701 under CC tenability; pivotality becomes w2 0.908, w4 0.695, w3 0.447 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 scen.py, scenario B]. ES(w2)<=4.0 occurs in 49% of bootstrap resamples, on deleting one extreme day, and on ending the window on 2018-12-14 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 t_boot.py ; cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 w2_var.py]. w6's own fit is stable and far from the line (ES 5.696, bootstrap not needed for the sign).",
+  "recommendation": "Withdraw 'certified' for w6 at c=4.0 or make it explicitly conditional on p(w2)=1; the robust statement is certification for c below about 3.3-3.4 (lower end of the w2 interval)."
+ },
+ {
+  "id": "R2-4",
+  "reviewer": "R2",
+  "target": "C5",
+  "strength": 0.6,
+  "title": "rho(w2)=rho(w8)=0.305 moves to 0 (w2) if w2 does not breach, and to 0.092 for both under another Monte Carlo seed for the GH VaR",
+  "evidence": "(a) p(w2)=0 gives rho(w2)=0, rho(w8) stays 0.305 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 scen.py, B]. (b) The GH VaR is a 1.5M-draw Monte Carlo quantile (sd over seeds 0.0063); with np.random.seed(12) the w4 VaR is 2.3995 > loss 2.3986, exceedances 13 not 14, tau(w4)=0.908 not 0.695, rho(w2)=rho(w8)=0.092, pivotality(w4)=1.816 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 gh_mc.py (1 of 20 seeds) ; cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 scen.py, C]. The exact (quadrature) VaR 2.3858 gives 14, so the reported 0.305 is the right value for the fitted model; neither change crosses kappa=0.5.",
+  "recommendation": "Replace the Monte Carlo VaR/ES of the GH by the quantile function and numerical integration (scipy genhyperbolic.ppf agrees with quadrature to 1e-11) so the number is seed-free."
+ },
+ {
+  "id": "R2-5",
+  "reviewer": "R2",
+  "target": "C6",
+  "strength": 0.6,
+  "title": "Audit order (w4 first, pivotality 1.39; w3 second 0.45; no other) is not stable",
+  "evidence": "p(w2)=0: pivotality w2 0.908 > w4 0.695 > w3 0.447, so w2 becomes the audit target and 'no other world overturns a breach' fails [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 scen.py, B]. EVT threshold 85% (also 80, 94, 97%): pivotality(w3)=0.645 not 0.447 [scen.py, A]. MC seed 12: pivotality(w4)=1.816 [scen.py, C]. The ordering w4 > w3 itself survives the last two.",
+  "recommendation": "Report pivotalities with their dependence on p(w2) and on the EVT threshold."
+ },
+ {
+  "id": "R2-6",
+  "reviewer": "R2",
+  "target": "C4",
+  "strength": 1.0,
+  "title": "rho(w7)=0.553 flips below kappa=0.5 (to 0.355) under the 85% threshold, an equally conventional choice",
+  "evidence": "ES and the breach flag are threshold-robust: w3 ES 3.18-3.26 (no breach) and w7 ES 4.71-4.85 (breach) for thresholds 80,85,87.5,90,91,92.5,94,95,96,97%; GPD MLE confirmed by 12 restarts per threshold. But the w3 VaR moves 2.53-2.59 and its in-window exceedance count is 10 at 87.5/90/92.5/95/96% and 11 at 80/85/94/97%: tau(w3) = Kupiec p = 0.447 or 0.645 (CC p 0.137 or 0.198). At the 85% threshold rho(w7)=1-0.645=0.355 < kappa=0.5 (CC: 0.802), and the largest line w7 certifies at kappa=0.5 falls from 4.78 to 3.25 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 evt_check.py ; cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 scen.py, A ; cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 c14.py].",
+  "recommendation": "Pre-commit the threshold with a stated rule and report rho(w7) over a threshold range; as it stands 'w7 clears kappa=0.5' is an artefact of one exceedance (10 vs 11 of 1259)."
+ },
+ {
+  "id": "R2-7",
+  "reviewer": "R2",
+  "target": "C11",
+  "strength": 1.0,
+  "title": "'At kappa=0.5 EVT 20y certifies up to 4.78%' becomes 3.25% at the 85% threshold; '4.06% for w6' is ES(w2), sd 0.43",
+  "evidence": "ES and the breach flag are threshold-robust: w3 ES 3.18-3.26 (no breach) and w7 ES 4.71-4.85 (breach) for thresholds 80,85,87.5,90,91,92.5,94,95,96,97%; GPD MLE confirmed by 12 restarts per threshold. But the w3 VaR moves 2.53-2.59 and its in-window exceedance count is 10 at 87.5/90/92.5/95/96% and 11 at 80/85/94/97%: tau(w3) = Kupiec p = 0.447 or 0.645 (CC p 0.137 or 0.198). At the 85% threshold rho(w7)=1-0.645=0.355 < kappa=0.5 (CC: 0.802), and the largest line w7 certifies at kappa=0.5 falls from 4.78 to 3.25 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 evt_check.py ; cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 scen.py, A ; cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 c14.py]. The w6 limit 4.06 is by construction the w2 point estimate (exact 4.063; bootstrap sd 0.426, 95% interval 3.36-4.99) [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 t_boot.py]. The 3.18% limit for w7 at kappa=1 is stable (ES(w3) 3.18-3.26).",
+  "recommendation": "Give the certified lines as ranges over the EVT threshold and the sampling interval of ES(w2)."
+ },
+ {
+  "id": "R2-8",
+  "reviewer": "R2",
+  "target": "w3",
+  "strength": 0.6,
+  "title": "w3 tenability (Kupiec p 0.447) is knife-edge in the threshold: 10 vs 11 exceedances gives 0.447 vs 0.645",
+  "evidence": "ES and the breach flag are threshold-robust: w3 ES 3.18-3.26 (no breach) and w7 ES 4.71-4.85 (breach) for thresholds 80,85,87.5,90,91,92.5,94,95,96,97%; GPD MLE confirmed by 12 restarts per threshold. But the w3 VaR moves 2.53-2.59 and its in-window exceedance count is 10 at 87.5/90/92.5/95/96% and 11 at 80/85/94/97%: tau(w3) = Kupiec p = 0.447 or 0.645 (CC p 0.137 or 0.198). At the 85% threshold rho(w7)=1-0.645=0.355 < kappa=0.5 (CC: 0.802), and the largest line w7 certifies at kappa=0.5 falls from 4.78 to 3.25 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 evt_check.py ; cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 scen.py, A ; cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 c14.py].",
+  "recommendation": "Report tau(w3) across thresholds; ES(w3) and p(w3)=0 are fine."
+ },
+ {
+  "id": "R2-9",
+  "reviewer": "R2",
+  "target": "C7",
+  "strength": 0.6,
+  "title": "CC-tenability sensitivity numbers inherit the same fragilities: 'w6 stays 1' becomes 0.701 if w2 does not breach; rho(w7) 0.863 becomes 0.802 at the 85% threshold",
+  "evidence": "cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 scen.py : scenario B (ES(w2)=3.99) gives CC-based rho(w6)=0.7013, rho(w2)=0; scenario A at tq=0.85/0.80/0.94/0.97 gives CC-based rho(w7)=0.8023; scenario C (MC seed 12) gives rho(w2)=rho(w8)=0.7013 instead of 0.682. All remain above kappa=0.5 except rho(w2)=0 in B.",
+  "recommendation": "Qualify 'w6 stays at 1' as conditional on p(w2)=1."
+ },
+ {
+  "id": "R2-10",
+  "reviewer": "R2",
+  "target": "C8",
+  "strength": 0.6,
+  "title": "The 'coordinates come apart' illustration uses rho(w6)=1 (conditional on w2's marginal breach) and s_K(w8)=0.906 (39 vs 40 exceedances depends on the MC seed)",
+  "evidence": "rho(w6)=0.092 if p(w2)=0 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 scen.py, B]. For w8 the exact GH VaR is 3.5886 and the nearest loss is 3.5867; the MC VaR (sd 0.0094 over seeds) falls below it in 2 of 10 seeds, giving 40 exceedances, Kupiec p 0.129, s_K=0.871 instead of 0.906 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 gh_more.py d2mc ; cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 misc.py]. w1 (s=1, rho=0) is solid. The qualitative point for w8 survives.",
+  "recommendation": "Use w8 (robust) rather than w6 as the lead example, or condition the w6 clause."
+ },
+ {
+  "id": "R2-11",
+  "reviewer": "R2",
+  "target": "C9",
+  "strength": 1.0,
+  "title": "Akaike weights EVT 0.44 / GH 0.56 (gap 0.49) and 'GH 1.00 on D2' are artefacts of an arbitrary, non-normalised EVT pseudo-likelihood",
+  "evidence": "Reported numbers reproduce (AIC 2833.1041 vs 2832.6156, gap 0.4885, weights 0.4392/0.5608). But the EVT 'AIC' is not a likelihood-based quantity on the same footing: (i) the coded spliced function is not a density: 0.9*KDE(body) is not truncated at u, so 1.28% (D1) / 0.88% (D2) of the body mass leaks above u and the total mass is 0.9885 / 0.9921, contrary to the text ('body below the threshold carrying mass 0.9'); renormalising gives EVT AIC 2803.9 (D1) and 14785.1 (D2), i.e. EVT weight 1.0000 on D1 and EVT, not GH, weight 1.0000 on D2; (ii) the KDE is evaluated in-sample on its own data with zero parameters counted: leave-one-out gives 2913.6 / 14938.8 (EVT weight 0); (iii) bandwidth: Scott x0.75 gives 2817.4 (EVT 0.9995), Silverman 2837.0 (EVT 0.10); (iv) threshold 91% gives 2828.3, 92.5% 2815.6; (v) counting the threshold as a third parameter: 2835.1 (EVT 0.22). Shifts are 4 to 160 times the 0.49 gap. The window verdicts of the threshold rule do not change (EVT and GH agree on the breach in each window) but '0.44/0.56', 'gap 0.49', 'GH 1.00 on D2' and 't>0.439' do [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 evt_check.py ; cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 misc.py].",
+  "recommendation": "Drop EVT from the Akaike weights (or state weights among the three parametric families only), or define a proper spliced density (truncated body, cross-validated or parametric) and show the sensitivity. Correct the text's description of the density."
+ },
+ {
+  "id": "R2-12",
+  "reviewer": "R2",
+  "target": "w3",
+  "strength": 0.3,
+  "title": "EVT AIC (2833.1) is computed from a function integrating to 0.9885, with an in-sample KDE body; text says the body carries mass 0.9",
+  "evidence": "Reported numbers reproduce (AIC 2833.1041 vs 2832.6156, gap 0.4885, weights 0.4392/0.5608). But the EVT 'AIC' is not a likelihood-based quantity on the same footing: (i) the coded spliced function is not a density: 0.9*KDE(body) is not truncated at u, so 1.28% (D1) / 0.88% (D2) of the body mass leaks above u and the total mass is 0.9885 / 0.9921, contrary to the text ('body below the threshold carrying mass 0.9'); renormalising gives EVT AIC 2803.9 (D1) and 14785.1 (D2), i.e. EVT weight 1.0000 on D1 and EVT, not GH, weight 1.0000 on D2; (ii) the KDE is evaluated in-sample on its own data with zero parameters counted: leave-one-out gives 2913.6 / 14938.8 (EVT weight 0); (iii) bandwidth: Scott x0.75 gives 2817.4 (EVT 0.9995), Silverman 2837.0 (EVT 0.10); (iv) threshold 91% gives 2828.3, 92.5% 2815.6; (v) counting the threshold as a third parameter: 2835.1 (EVT 0.22). Shifts are 4 to 160 times the 0.49 gap. The window verdicts of the threshold rule do not change (EVT and GH agree on the breach in each window) but '0.44/0.56', 'gap 0.49', 'GH 1.00 on D2' and 't>0.439' do [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 evt_check.py ; cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 misc.py].",
+  "recommendation": "Fix or caveat; no effect on rho (EVT AIC is not used in gamma: verified, see clean list)."
+ },
+ {
+  "id": "R2-13",
+  "reviewer": "R2",
+  "target": "w7",
+  "strength": 0.3,
+  "title": "EVT AIC (14864.9) is computed from a function integrating to 0.9921, with an in-sample KDE body; w7 tenability varies 0.22-0.85 with threshold",
+  "evidence": "Reported numbers reproduce (AIC 2833.1041 vs 2832.6156, gap 0.4885, weights 0.4392/0.5608). But the EVT 'AIC' is not a likelihood-based quantity on the same footing: (i) the coded spliced function is not a density: 0.9*KDE(body) is not truncated at u, so 1.28% (D1) / 0.88% (D2) of the body mass leaks above u and the total mass is 0.9885 / 0.9921, contrary to the text ('body below the threshold carrying mass 0.9'); renormalising gives EVT AIC 2803.9 (D1) and 14785.1 (D2), i.e. EVT weight 1.0000 on D1 and EVT, not GH, weight 1.0000 on D2; (ii) the KDE is evaluated in-sample on its own data with zero parameters counted: leave-one-out gives 2913.6 / 14938.8 (EVT weight 0); (iii) bandwidth: Scott x0.75 gives 2817.4 (EVT 0.9995), Silverman 2837.0 (EVT 0.10); (iv) threshold 91% gives 2828.3, 92.5% 2815.6; (v) counting the threshold as a third parameter: 2835.1 (EVT 0.22). Shifts are 4 to 160 times the 0.49 gap. The window verdicts of the threshold rule do not change (EVT and GH agree on the breach in each window) but '0.44/0.56', 'gap 0.49', 'GH 1.00 on D2' and 't>0.439' do [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 evt_check.py ; cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 misc.py]. w7 exceedances 42 (80%%), 43 (85, 87.5%%), 47 (90%%), 48-49 (91-97%%): Kupiec p 0.224, 0.286, 0.632, 0.738-0.849. This enters only gamma(w3,w7), which blocks nothing at c=4.0 because w3 does not breach. ES(w7) 4.71-4.85, breach robust.",
+  "recommendation": "Report tau(w7) and the AIC with their threshold/bandwidth dependence."
+ },
+ {
+  "id": "R2-14",
+  "reviewer": "R2",
+  "target": "w4",
+  "strength": 0.3,
+  "title": "GH VaR and ES are Monte Carlo estimates: stored ES 3.047 / VaR 2.380 vs exact 3.059 / 2.386; exceedance count 13 instead of 14 in 1 of 20 seeds",
+  "evidence": "MLE is the global optimum: 11 of the code's 12 starts and 20 of 24 random Nelder-Mead+Powell restarts reach nll 1411.307782, par (p,a,b,loc,scale)=(0.6407,0.1680,0.0056,-0.0551,0.1168); the others end on a degenerate boundary (a,scale -> 0) with nll >= 1412.6, correctly discarded by best-of [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 gh_check.py D1 ; cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 gh_more.py d1rs]. Quadrature (and scipy ppf) give VaR 2.385758, ES 3.059391. MC over seeds 0-19: VaR sd 0.0063, ES sd 0.0088; seed 12 gives VaR 2.3995, 13 exceedances, tau 0.908 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 gh_mc.py]. Table value 3.05 should be 3.06. Non-breach is robust: nonparametric bootstrap (40 resamples, 34 non-degenerate) ES mean 3.14, sd 0.18, max 3.48 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 gh_boot.py]; 6 of 40 resamples converge to the degenerate boundary.",
+  "recommendation": "Compute VaR by genhyperbolic.ppf and ES by numerical integration; no verdict changes."
+ },
+ {
+  "id": "R2-15",
+  "reviewer": "R2",
+  "target": "w8",
+  "strength": 0.3,
+  "title": "GH VaR and ES are Monte Carlo estimates: stored ES 4.717 / VaR 3.597 vs exact 4.707 / 3.589; exceedance count 40 instead of 39 in 2 of 10 seeds",
+  "evidence": "All 12 code starts reach the same optimum, nll 7410.970068, par (0.1548,0.3630,0.0262,-0.0956,0.4493), AIC 14831.9401 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 gh_check.py D2]. Quadrature VaR 3.588643, ES 4.706776; the nearest loss is 3.5867, so MC noise (VaR sd 0.0094) gives 40 exceedances in 2 of 10 seeds: Kupiec p 0.129 instead of 0.094 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 gh_more.py d2mc]. Table/C1 value 4.72 should be 4.71. Breach robust.",
+  "recommendation": "As for w4."
+ },
+ {
+  "id": "R2-16",
+  "reviewer": "R2",
+  "target": "w6",
+  "strength": 0.3,
+  "title": "Student-t ES is computed by an unweighted mean of quantiles on a grid truncated at 1-1e-7: 5.6925 stored vs 5.6963 exact (table 5.69 should be 5.70)",
+  "evidence": "Closed form mu+sigma*f(q)/(1-a)*(nu+q^2)/(nu-1) and scipy quad both give 5.696271 for the scipy fit (nu 2.70757, loc -0.05205, scale 0.71500); same for w2: 4.0601 stored vs 4.0629 exact. Fit stable over 80 restarts (nll range 4e-11, nu 2.707578-2.707579) [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 t_check.py]. No verdict effect.",
+  "recommendation": "Use the closed form."
+ },
+ {
+  "id": "R2-17",
+  "reviewer": "R2",
+  "target": "C1",
+  "strength": 0.3,
+  "title": "Two of the four quoted ES values change in the second decimal when computed exactly: w6 5.70 (not 5.69), w8 4.71 (not 4.72)",
+  "evidence": "See R2 findings on w6 and w8: exact ES 5.6963 and 4.7068 [cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 t_check.py ; cd /home/claude/work/RSG/panel/sp500/scratch_R2 && python3 gh_check.py D2]. w2 4.06 and w7 4.79 unchanged.",
+  "recommendation": "Correct the table after replacing the grid/MC approximations."
+ }
+]

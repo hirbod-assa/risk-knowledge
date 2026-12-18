@@ -1,0 +1,31 @@
+R1 (DATA lens): checked and found correct. All scripts in /home/claude/work/RSG/panel/sp500/scratch_R1
+(d1.py, hol.py, tscan.py, bt_variant.py, grade.py; variant outputs in run/).
+
+1. File: data/sp500_daily.csv has 17,356 rows, 1950-01-03 to 2018-12-21, sorted, id contiguous 1..17356.
+   No duplicate dates, no duplicate rows, no missing values, no weekend dates, no zero or negative
+   prices or volumes, no OHLC inconsistencies (Low <= Open, Close <= High everywhere), prices at 2 decimals. (d1.py)
+2. Trading calendar, 18 Dec 1998 to 21 Dec 2018: the 186 business days absent from the file are exactly
+   the NYSE closures (9 regular holidays per year with observance rules, plus 11-14 Sep 2001, 11 Jun 2004,
+   2 Jan 2007, 29-30 Oct 2012, 5 Dec 2018). No unexplained missing day, no trading on a closure day. (hol.py)
+3. Windows: D1 = losses dated 2013-12-23 .. 2018-12-21, n = 1,259 (as stated). D2 = losses dated
+   1998-12-21 .. 2018-12-21, n = 5,034 (as stated), spans 2008. Code computes them as end - DateOffset(years),
+   both ends inclusive; the first loss of each window correctly uses the previous trading day's close.
+   (D2 is therefore 20 years plus one day; see finding on w8.)
+4. Loss definition: code computes -100*diff(log(P)) on 'Adj Close', matching l_t = -100(log P_t - log P_{t-1}).
+5. Price column: 'Adj Close' == 'Close' in all rows, so the choice of column is immaterial (price index).
+6. Outliers: the extreme losses are genuine market events with the right magnitudes: D2 top losses
+   2008-10-15 9.47, 2008-12-01 9.35, 2008-09-29 9.22; largest gain 2008-10-13 (-10.96); D1 top losses
+   2018-02-05 4.18, 2015-08-24 4.02. No spikes followed by reversals of the kind a bad tick produces.
+   Zero-return days: 3 in D2 (2003-01-10, 2008-01-03, 2017-01-10), 1 in D1; harmless.
+7. Reproduction: re-running the unmodified fitting code on the data reproduces code/backtest_results.csv
+   bit-for-bit (max abs difference 0 in every column), including the Monte-Carlo GH numbers (seeded).
+8. Table tab:worlds agrees with backtest_results.csv to the printed precision (ES, AIC, exc/n, both p-values).
+9. C13: 93 Normal exceedances on D2 against 50.34 expected; 28 in 2008 and 14 in 2009.
+10. Stable under equally defensible start-boundary choices (start day excluded; last 1260/5040 trading days)
+    and under arithmetic instead of log losses: breach set {w2,w6,w7,w8}, rho(w6)=1, rho(w7)=0.553-0.555,
+    rho(w2)=rho(w8)=0.303-0.305, pivotality (w4 1.39, w3 0.45), both Normals rejected (C2), D2 Akaike weight
+    GH = 1.00, all quota verdicts (C10).
+11. C2 holds in all eight data variants run (Normal Kupiec and CC p < 3e-5 on both windows).
+Not checked (outside lens): fitting, ES computation, validity of the tests, the theory.
+Could not check: prices against an external source (no web); values agree with the well-known closes I
+can recall (e.g. 2,416.62 on 21 Dec 2018; -9.03% on 15 Oct 2008).
