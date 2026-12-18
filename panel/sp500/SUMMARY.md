@@ -2,7 +2,7 @@
 
 Subject: the worked example "Layers 1 and 2 on real data" as it stood. Pre-commitment: PRECOMMIT.md (written before any reviewer ran).
 Reviewers: five AI reviewers (R1 data, R2 inference, R3 backtest, R4 replication, R5 claims), independent, read-only.
-They are instances of the same language model as the author: independent in context, not in training.
+They are instances of the language model that assisted the author: independent in context, not in training.
 Dispositions below are the conductor's and are for the author to confirm.
 
 ## Counts
