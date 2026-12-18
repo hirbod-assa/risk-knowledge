@@ -59,3 +59,8 @@ Python 3 with `pip install -r requirements.txt`. Run the scripts from `code/`.
 
 To build the PDF: `cd paper && pdflatex risk_knowledge && bibtex risk_knowledge && pdflatex risk_knowledge && pdflatex risk_knowledge`.
 The other two build the same way from their own folders (`rsg_paper`, `risk_note`).
+
+## Licence
+
+MIT, for everything in this repository: see [LICENSE](LICENSE). The S&P 500 price series is not included and stays under
+its provider's terms.
